@@ -2,7 +2,8 @@
 # Deterministic, 100% read-only macOS DNS / VPN / routing / firewall snapshot (v2 hardened).
 # Zero writes, zero sudo, zero secret reads. Hard-pinned PATH against hijacking.
 # Usage: oc-mac-net-audit [--offline]
-# Note: Default mode runs 5 active DNS/DNSSEC/ECS/Port-53 probes; pass --offline to skip network probes.
+# Note: Default mode runs 5 active DNS/DNSSEC/ECS/Port-53 probes against a local 127.0.0.1 resolver
+# (e.g., dnscrypt-proxy/Unbound); pass --offline on generic macOS hosts without a local resolver.
 export PATH="/usr/bin:/bin:/usr/sbin:/sbin"
 set -uo pipefail
 

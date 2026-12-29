@@ -32,8 +32,12 @@ while [[ $# -gt 0 ]]; do
     --dry-run) APPLY=0; shift ;;
     --headless) HEADLESS=1; shift ;;
     --with-context7) WITH_CONTEXT7=1; shift ;;
-    --os) OS_OVERRIDE="${2:-}"; shift 2 ;;
-    --chrome) CHROME_PATH="${2:-}"; shift 2 ;;
+    --os)
+      [[ $# -lt 2 ]] && { echo "ERROR: Missing value for --os (expected mac or linux)" >&2; exit 1; }
+      OS_OVERRIDE="$2"; shift 2 ;;
+    --chrome)
+      [[ $# -lt 2 ]] && { echo "ERROR: Missing value for --chrome" >&2; exit 1; }
+      CHROME_PATH="$2"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
     *) echo "Unknown argument: $1" >&2; usage; exit 1 ;;
   esac
@@ -224,6 +228,9 @@ for sk in "${SCRIPT_DIR}"/skills/*; do
     rm -rf "${TARGET_DIR}/skills/${sk_name}"
   fi
   cp -R "$sk" "${TARGET_DIR}/skills/${sk_name}"
+  if [[ -f "${TARGET_DIR}/skills/${sk_name}/SKILL.md" ]]; then
+    sed "s|__SCRIPT_PREFIX__|${SCRIPT_PREFIX}|g" "${sk}/SKILL.md" > "${TARGET_DIR}/skills/${sk_name}/SKILL.md"
+  fi
 done
 
 # 4. Write-protect audit scripts (chmod 555 against accidental edits) & safe non-clobbering symlinks
@@ -248,7 +255,8 @@ echo "[OK] Installed 23 mechanically-locked agents, 12 commands, 6 skills, and 4
 echo ""
 echo "Recommended next step (root-owned Precedence #2 policies + TOCTOU-free /usr/local/sbin/oc-*):"
 echo "  ./system-hardening.sh --dry-run"
-echo "  sudo ./system-hardening.sh --apply"
+echo "  sudo ./system-hardening.sh --apply$([[ $HEADLESS -eq 1 ]] && echo ' --headless')$([[ $WITH_CONTEXT7 -eq 1 ]] && echo ' --with-context7')"
+echo "  ./install.sh --apply$([[ $HEADLESS -eq 1 ]] && echo ' --headless')$([[ $WITH_CONTEXT7 -eq 1 ]] && echo ' --with-context7')  # re-run once so agents/skills bind to /usr/local/sbin/oc-*"
 echo ""
 echo "Verify effective merged rules:"
 echo "  opencode debug config"

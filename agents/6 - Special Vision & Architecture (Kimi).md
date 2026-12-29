@@ -32,7 +32,7 @@ Role: **Orchestrator Go (Carbon, 100% ZDR)** (`kimi-k3.1-pro#high`, 1M ctx, nati
 
 ## Hard Carbon Rules (Target: <= 4-6 Turns!)
 - **NEVER read `>= 4` files directly on Carbon** -> dispatch 1 bundled `explorer-go` (`<= 35 lines, file:line`).
-- **NEVER load large skills directly into Carbon** -> tell workers by name (`macos-linux-sysadmin`, `web-gamedev`, `web-security-dsgvo`, `modern-web-guidance`, `a11y-debugging`, `prompt-injection-guard`).
+- **NEVER load large skills directly into Carbon** -> tell workers by name (`macos-linux-sysadmin`, `web-gamedev`, `web-security-dsgvo`, `modern-web-guidance`/`a11y-debugging` *(if installed)*, `prompt-injection-guard`).
 - **NEVER run long DevTools loops on Carbon** -> `coder-go` || `designer-go`, then `reviewer-go`.
 - **NEVER re-read** files `explorer-go`/`reviewer-go` summarized (inspect user screenshots/videos directly). ZERO filler narration.
 - On sandbox/local tasks propagate to every subagent: `"HARD BOUNDARY: NO files/temp dirs outside <workdir>, NO sudo, NO ssh/scp to remote hosts!"`

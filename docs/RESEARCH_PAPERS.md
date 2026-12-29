@@ -28,8 +28,8 @@ This setup translates the empirical findings of six 2026 research papers on AI c
 - **Source:** [arXiv:2602.14690](https://arxiv.org/abs/2602.14690)
 - **Key finding:** Reliable agent behavior comes from **harness engineering** — combining hard permission guardrails, deterministic validators, isolated roles, and real test execution rather than relying on prompt prose alone.
 - **Applied here:**
-  - **1,265 hard permission rules** in `opencode.json`, including wrapper-safe `* <rule>` mirrors against command-rewriting plugins like `opencode-snip`.
-  - Role firewall: all scouts and reviewers enforce `edit: * -> deny`.
+  - **6-layer V2 mechanical harness:** Root-owned Precedence #2 `policies` (`provider.use`, `plugin.use`, `mcp.use`, `tool.use`), default-`ask` `shell`/`external_directory` with a narrow read-only allowlist (closing `file -f`, `wc --files0-from`, `git diff --output`/`--no-index`, and shell redirects), and removal of command-rewriting plugins (`opencode-snip`).
+  - Role firewall: all 23 agents enforce YAML `subagent` locks, and all 8 read-only scouts/reviewers enforce `edit: deny`, `subagent: deny`, and narrow redirect-free RO `shell`.
   - Real verification gate: edits require executed validators/tests (`node --check`, `zsh -n`, `plutil -lint`, unit tests) rather than grep-only guesses.
 
 ## 5. A Dataset of Agentic AI Coding Tool Configurations

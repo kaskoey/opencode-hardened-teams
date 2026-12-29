@@ -1,22 +1,22 @@
 # Optional Third-Party Skills, MCP Servers & Plugins
 
-This repository intentionally bundles only the **6 original, custom-built skills** (MIT-licensed, zero third-party copyright baggage). Several agent prompts optionally reference popular community/vendor skills and MCP servers that you can install separately if they match your stack.
+This repository intentionally bundles only the **6 original, custom-built skills** (MIT-licensed, zero third-party copyright baggage) and whitelists only strictly needed plugins/MCPs via V2 `plugin.use` / `mcp.use` policies.
 
-## 1. Included MCP Servers & Plugins (`config/opencode.template.json`)
+## 1. MCP Servers & Plugins (`config/opencode.template.json` & `config/system-policies.*.json`)
 
-| Component | Purpose | Notes |
-|---|---|---|
-| `context7` (Remote MCP) | Fetches up-to-date library/API documentation instead of relying on stale model weights | Works out of the box |
-| `chrome-devtools-mcp` (Local MCP) | Live browser QA, screenshots, console/network/accessibility inspection | Requires Node.js (`npx`) + Chrome/Chromium (`install.sh` auto-detects Chrome; omit with `--headless` on servers) |
-| `@tomdewildt/opencode-lsp` | Language Server Protocol integration (go-to-definition, diagnostics) | Optional |
-| `@tarquinen/opencode-dcp` | Dynamic Context Pruning (`config/dcp.jsonc`) | Reduces input tokens on long sessions |
-| `@frontendxlab/opencode-visual-inspector` | Visual UI inspection | Optional; omitted automatically when using `./install.sh --headless` |
-| `@mohak34/opencode-notifier` | Desktop completion notifications | Optional |
-| `opencode-snip` | Compresses verbose CLI outputs (`git`, `grep`, etc.) | **Important:** `config/opencode.template.json` already ships with wrapper-safe `* <rule>` permission mirrors so `opencode-snip` cannot bypass safety rules |
+| Component | Default Status | Purpose | Notes |
+|---|---|---|---|
+| `@tarquinen/opencode-dcp@3.2.2` | **Enabled & whitelisted** | Dynamic Context Pruning (`config/dcp.jsonc`) | Reduces input tokens on long sessions without rewriting shell commands |
+| `@tomdewildt/opencode-lsp@0.2.0` | **Enabled & whitelisted** | Language Server Protocol integration (go-to-definition, diagnostics) | Local LSP bridge |
+| `@frontendxlab/opencode-visual-inspector@1.5.1` | **Desktop only** | Visual UI inspection | Omitted automatically on `--headless` (and denied in `system-policies.headless.json`) |
+| `chrome-devtools-mcp@1.17.0` (Local MCP) | **Desktop only** | Live browser QA, screenshots, console/network/accessibility inspection | Requires Node.js (`npx`) + Chrome/Chromium; omitted on `--headless` |
+| `context7` (Remote MCP) | **Disabled by default** *(opt-in)* | Fetches external library/API docs from `mcp.context7.com` | Leaves strict ZDR for doc queries -> opt in explicitly via `./install.sh --apply --with-context7` + `sudo ./system-hardening.sh --apply --with-context7` |
+| `opencode-snip` | **Removed & denied** | CLI output compression | Removed in V2 hardening because in-process shell command rewriting enlarges the TCB (`opencode-dcp` covers context pruning safely) |
+| `@mohak34/opencode-notifier` | **Removed & denied** | Desktop completion notifications | Optional convenience plugin removed to minimize the in-process TCB |
 
 ## 2. Optional Upstream Skills
 
-If your projects heavily use browser debugging or Cloudflare Workers, these upstream skills pair cleanly with the references in `AGENTS.md` and `agents/*.md`:
+If your projects heavily use browser debugging or Cloudflare Workers, these upstream skills pair cleanly with the optional references in `AGENTS.md` and `agents/*.md`:
 
 - **Chrome DevTools Skills** (`a11y-debugging`, `chrome-devtools`, `cookie-debugging`, `memory-leak-debugging`, `web-perf`) — from the official Chrome DevTools MCP plugin ecosystem.
 - **Cloudflare Skills** (`workers-best-practices`, `wrangler`) — from the official Cloudflare skills repository (`github.com/cloudflare/skills`).

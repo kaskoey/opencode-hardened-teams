@@ -23,8 +23,8 @@ jobs:
       - name: Validate JSON configs
         run: |
           python3 -m json.tool config/opencode.template.json >/dev/null
-          python3 -m json.tool config/system-policies.mac.json >/dev/null
-          python3 -m json.tool config/system-policies.linux.json >/dev/null
+          python3 -m json.tool config/system-policies.desktop.json >/dev/null
+          python3 -m json.tool config/system-policies.headless.json >/dev/null
 
       - name: Run unit, scanner, auditor, and V2 policy layering tests
         run: python3 -m unittest discover -s tests -v

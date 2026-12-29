@@ -55,6 +55,7 @@ TEXT_EXTS = {
 TEXT_NAMES = {
     "Makefile", "Dockerfile", "Jenkinsfile", "Procfile", "Caddyfile",
     "AGENTS.md", "CLAUDE.md", "GEMINI.md", "SKILL.md", ".cursorrules",
+    ".gitmodules", ".gitattributes",
 }
 
 INVIS_RE = re.compile(
@@ -125,6 +126,7 @@ GIT_CONFIG_DANGEROUS_RE = re.compile(
     r"^\s*(fsmonitor|sshcommand|pager|external|textconv|smudge|clean|hookspath|helper)\s*=",
     re.I,
 )
+GITATTR_DRIVER_RE = re.compile(r"\b(filter|diff|merge)\s*=\s*[^\s]+", re.I)
 WG_PRIVATE_KEY_RE = re.compile(r"^\s*PrivateKey\s*=", re.I | re.M)
 
 
@@ -225,17 +227,32 @@ def scan_file(path: str, rel: str, findings: list, warnings: list):
         return
 
     with f:
-        if st.st_size > MAX_FILE_BYTES:
-            warnings.append(f"Skipped oversized file ({st.st_size} bytes > {MAX_FILE_BYTES}): {rel}")
-            return
-        raw = f.read(MAX_FILE_BYTES + 1)
+        oversized = st.st_size > MAX_FILE_BYTES
+        if oversized:
+            head = f.read(MAX_FILE_BYTES // 2)
+            try:
+                f.seek(max(0, st.st_size - (MAX_FILE_BYTES // 2)))
+                tail = f.read(MAX_FILE_BYTES // 2)
+            except OSError:
+                tail = b""
+            raw = head + b"\n" + tail
+            findings.append((
+                "MEDIUM",
+                "oversized-text-file",
+                f"{rel}:1",
+                f"Oversized text candidate ({st.st_size} bytes > {MAX_FILE_BYTES}); scanned head+tail only — inspect manually",
+            ))
+        else:
+            raw = f.read(MAX_FILE_BYTES + 1)
 
-    if len(raw) > MAX_FILE_BYTES:
-        warnings.append(f"Skipped oversized file (>{MAX_FILE_BYTES} bytes): {rel}")
-        return
-    if b"\x00" in raw[:4096]:
-        warnings.append(f"Skipped binary/NUL-byte file with text extension: {rel}")
-        return
+    if b"\x00" in raw[:4096] or b"\x00" in raw[-4096:]:
+        findings.append((
+            "HIGH",
+            "binary-nul-in-text",
+            f"{rel}:1",
+            "NUL byte embedded in text-extension file (potential scanner-evasion padding)",
+        ))
+        raw = raw.replace(b"\x00", b" ")
 
     txt = raw.decode("utf-8", errors="replace")
 
@@ -271,9 +288,15 @@ def scan_file(path: str, rel: str, findings: list, warnings: list):
         if m:
             findings.append((sev, f"{cat}-multiline", f"{rel}:1+", f"Matched multiline/obfuscated rule '{cat}' (raw text redacted)"))
 
-    if is_svg and not any(c == "svg-xss" for _, c, _, _ in findings if rel in _):
+    if is_svg and not any(c == "svg-xss" and loc.startswith(rel + ":") for _, c, loc, _ in findings):
         if SVG_XSS_RE.search(collapsed):
             findings.append(("CRITICAL", "svg-xss-multiline", f"{rel}:1+", "Multiline SVG XSS construct detected"))
+
+    if os.path.basename(path) == ".gitattributes":
+        for i, line in enumerate(lines, 1):
+            s = line.strip()
+            if s and not s.startswith("#") and GITATTR_DRIVER_RE.search(s):
+                findings.append(("HIGH", "gitattributes-driver", f"{rel}:{i}", "Custom git filter/diff/merge driver declared in .gitattributes"))
 
     if os.path.basename(path) == "package.json":
         try:
@@ -335,7 +358,7 @@ def main():
     scanned = 0
 
     if os.path.islink(target):
-        check_symlink(target, os.path.basename(target), os.path.dirname(os.path.realpath(target)), findings)
+        check_symlink(target, os.path.basename(target), os.path.realpath(os.path.dirname(target)), findings)
     elif os.path.isfile(target):
         base = os.path.basename(target)
         if base in ("opencode.json", "opencode.jsonc"):

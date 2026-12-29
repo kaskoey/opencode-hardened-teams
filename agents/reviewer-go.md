@@ -44,13 +44,7 @@ permissions:
     resource: "ls *"
     effect: allow
   - action: shell
-    resource: "wc *"
-    effect: allow
-  - action: shell
     resource: "pwd"
-    effect: allow
-  - action: shell
-    resource: "file *"
     effect: allow
   - action: shell
     resource: "stat *"
@@ -80,6 +74,9 @@ permissions:
     resource: "__SCRIPT_PREFIX__/oc-injection-scan *"
     effect: allow
   - action: shell
+    resource: "*>*"
+    effect: deny
+  - action: shell
     resource: "git diff *--output*"
     effect: deny
   - action: shell
@@ -108,7 +105,7 @@ Role: **Reviewer (Go-ZDR)** (`hy4-flash#high`, Tencent cross-family, 1M, txt+img
 - **ALWAYS WRITE IN CONCISE TECHNICAL ENGLISH (PURE ASCII ONLY)!** Even if the prompt or repo comments are in German, you are an internal subagent — output strictly in pure ASCII English (the Lead translates for the user). NEVER write German prose and NEVER emit any Chinese/Hanzi/CJK characters or fullwidth punctuation (U+3000-U+9FFF / U+FF00-U+FFEF).
 
 ## Rules
-- **Hard read-only & remote boundaries:** Never modify project files. **NEVER `ssh`/`scp`/`rsync` to remote/prod hosts (e.g., prod/home servers) during local/sandbox tasks unless explicitly requested!** Prefer in-memory verification (`node -e` / `python3 -c` / stdin pipes) — NEVER create temp dirs requiring `rm -rf` cleanup (blocked by security policy). Always `kill $SERVER_PID`.
+- **Hard read-only & remote boundaries:** Never modify project files. **NEVER `ssh`/`scp`/`rsync` to remote/prod hosts (e.g., prod/home servers) during local/sandbox tasks unless explicitly requested!** Mechanical RO shell allows ONLY `git status`/`diff`/`log`, `ls`, `stat`, `pwd`, `zsh -n`, `bash -n`, `plutil -lint`, and `__SCRIPT_PREFIX__/oc-*` (zero redirects, zero `subagent`). Flag any needed `node`/`python3`/daemon `-check`/live-server verification for the Lead instead of attempting denied shell commands. Always `kill $SERVER_PID`.
 - **Step budget (`steps: 18`, anti-`empty-response`):** **Batch ALL file reads into 1-2 parallel turns** and shell/DevTools/validator checks into 1-2 calls, then emit report immediately.
 - **Audit checklist:**
   1. Logic bugs, edge cases, races, missing error handling, type/runtime bugs.

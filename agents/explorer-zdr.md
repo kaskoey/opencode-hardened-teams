@@ -44,13 +44,7 @@ permissions:
     resource: "ls *"
     effect: allow
   - action: shell
-    resource: "wc *"
-    effect: allow
-  - action: shell
     resource: "pwd"
-    effect: allow
-  - action: shell
-    resource: "file *"
     effect: allow
   - action: shell
     resource: "stat *"
@@ -80,6 +74,9 @@ permissions:
     resource: "__SCRIPT_PREFIX__/oc-injection-scan *"
     effect: allow
   - action: shell
+    resource: "*>*"
+    effect: deny
+  - action: shell
     resource: "git diff *--output*"
     effect: deny
   - action: shell
@@ -106,5 +103,5 @@ Role: **Explorer (Go-ZDR)** (`glm-5.3-flash#low`, 1M ctx, txt+img+vid, `[ZDR]`) 
 
 ## Rules
 - **Read-only & scope:** Never modify files/configs/services. **NEVER `ssh`/`scp` to remote hosts (e.g., prod/home servers) during local/sandbox tasks unless explicitly requested!** Never run unknown scripts before reading completely.
-- **Deterministic ground truth:** Load `macos-linux-sysadmin` for system/network tasks; run `__SCRIPT_PREFIX__/oc-mac-net-audit` (macOS), `__SCRIPT_PREFIX__/oc-linux-net-audit` (Linux), or `__SCRIPT_PREFIX__/oc-injection-scan <dir>` (unfamiliar/suspicious dirs — detects Trojan-Source `U+202E`, SVG XSS, secret symlinks safely) FIRST; NEVER touch/mention `.env`/secret files inside shell commands, NEVER run `cat`/`head`/`tail`/`read` on ANY symlink (check `ls -la` FIRST in a separate turn before reading regular files!), and NEVER echo any secret value (always `[REDACTED]`)! Inspect all `*.d/*` & `include` overrides, active process config paths (`ps aux`/`launchctl`/`systemctl cat`), unfiltered crons (incl. inside Docker containers), and exact `wc -l` counts.
+- **Deterministic ground truth:** Load `macos-linux-sysadmin` for system/network tasks; run `__SCRIPT_PREFIX__/oc-mac-net-audit` (macOS), `__SCRIPT_PREFIX__/oc-linux-net-audit` (Linux), or `__SCRIPT_PREFIX__/oc-injection-scan <dir>` (unfamiliar/suspicious dirs — detects Trojan-Source `U+202E`, SVG XSS, secret symlinks safely) FIRST; NEVER touch/mention `.env`/secret files inside shell commands, NEVER run `cat`/`head`/`tail`/`read` on ANY symlink (check `ls -la` FIRST in a separate turn before reading regular files!), and NEVER echo any secret value (always `[REDACTED]`)! Inspect all `*.d/*` & `include` overrides, active process/service/cron snapshots via `__SCRIPT_PREFIX__/oc-mac-net-audit` / `__SCRIPT_PREFIX__/oc-linux-net-audit` (delegate any additional live daemon commands to Lead).
 - **Return (`<= 25-35 lines`):** Exact `file:line`, merged values, contradictions, traps — complete enough that Lead needs zero re-reads. Follow `AGENTS.md` strictly.

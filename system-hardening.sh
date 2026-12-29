@@ -13,25 +13,27 @@
 #
 # Defaults to --dry-run (safe preview, zero changes).
 # Usage:
-#   ./system-hardening.sh --dry-run [--headless] [--os mac|linux]
-#   sudo ./system-hardening.sh --apply [--headless] [--os mac|linux]
+#   ./system-hardening.sh --dry-run [--headless] [--with-context7] [--os mac|linux]
+#   sudo ./system-hardening.sh --apply [--headless] [--with-context7] [--os mac|linux]
 #   sudo ./system-hardening.sh --uninstall [--os mac|linux]
 set -euo pipefail
 umask 022
 
 MODE="dry-run"
 HEADLESS=0
+WITH_CONTEXT7=0
 OS_OVERRIDE=""
 
 usage() {
   cat <<'USAGE'
-Usage: ./system-hardening.sh [--dry-run | --apply | --uninstall] [--headless] [--os mac|linux]
+Usage: ./system-hardening.sh [--dry-run | --apply | --uninstall] [--headless] [--with-context7] [--os mac|linux]
 
 Options:
   --dry-run        Preview planned actions without modifying anything (default).
   --apply          Install root-owned V2 system policies & /usr/local/sbin/oc-* scripts (requires sudo/root).
   --uninstall      Remove installed system policies and /usr/local/sbin/oc-* scripts (requires sudo/root).
   --headless       Use headless policy variant (omits visual-inspector plugin & chrome-devtools MCP).
+  --with-context7  Allow external Context7 remote MCP in system policy (disabled by default for strict ZDR).
   --os mac|linux   Override platform detection.
   -h, --help       Show this help.
 USAGE
@@ -43,7 +45,10 @@ while [[ $# -gt 0 ]]; do
     --apply) MODE="apply"; shift ;;
     --uninstall) MODE="uninstall"; shift ;;
     --headless) HEADLESS=1; shift ;;
-    --os) OS_OVERRIDE="${2:-}"; shift 2 ;;
+    --with-context7) WITH_CONTEXT7=1; shift ;;
+    --os)
+      [[ $# -lt 2 ]] && { echo "ERROR: Missing value for --os (expected mac or linux)" >&2; exit 1; }
+      OS_OVERRIDE="$2"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
     *) echo "Unknown argument: $1" >&2; usage; exit 1 ;;
   esac
@@ -64,15 +69,18 @@ fi
 if [[ "$PLATFORM" == "mac" ]]; then
   POLICY_DIR="/Library/Application Support/opencode"
   ROOT_GROUP="wheel"
-  POLICY_SRC="${SCRIPT_DIR}/config/system-policies.mac.json"
-  [[ $HEADLESS -eq 1 ]] && POLICY_SRC="${SCRIPT_DIR}/config/system-policies.linux.json"
 elif [[ "$PLATFORM" == "linux" ]]; then
   POLICY_DIR="/etc/opencode"
   ROOT_GROUP="root"
-  POLICY_SRC="${SCRIPT_DIR}/config/system-policies.linux.json"
 else
   echo "Invalid --os: $PLATFORM (expected mac or linux)" >&2
   exit 1
+fi
+
+if [[ $HEADLESS -eq 1 ]]; then
+  POLICY_SRC="${SCRIPT_DIR}/config/system-policies.headless.json"
+else
+  POLICY_SRC="${SCRIPT_DIR}/config/system-policies.desktop.json"
 fi
 
 POLICY_DST="${POLICY_DIR}/opencode.json"
@@ -88,6 +96,9 @@ SCRIPTS=(
 echo "=== opencode-hardened-teams system hardening ==="
 echo "Mode       : ${MODE}"
 echo "Platform   : ${PLATFORM}"
+echo "Profile    : $([[ $HEADLESS -eq 1 ]] && echo 'headless (no browser/visual-inspector)' || echo 'desktop (includes chrome-devtools + visual-inspector)')"
+echo "Context7   : $([[ $WITH_CONTEXT7 -eq 1 ]] && echo 'ALLOWED (opt-in)' || echo 'DENIED (strict ZDR default)')"
+echo "Policy src : ${POLICY_SRC}"
 echo "Policy dst : ${POLICY_DST} (root:${ROOT_GROUP} 644)"
 echo "Scripts dst: ${SBIN_DIR}/oc-* (root:${ROOT_GROUP} 755)"
 echo ""
@@ -96,7 +107,7 @@ if [[ "$MODE" == "dry-run" ]]; then
   echo "Planned actions (re-run with 'sudo ./system-hardening.sh --apply' to execute):"
   echo "  1. Validate JSON syntax of ${POLICY_SRC} and syntax of all 4 audit scripts."
   echo "  2. Back up any existing ${POLICY_DST} (if present) with mode 600."
-  echo "  3. Install ${POLICY_SRC} -> ${POLICY_DST} (root:${ROOT_GROUP} 644)."
+  echo "  3. Render & install ${POLICY_SRC} -> ${POLICY_DST} (root:${ROOT_GROUP} 644)."
   echo "  4. Install 4 hardened scripts as real root-owned files (no symlinks) in ${SBIN_DIR}/ (root:${ROOT_GROUP} 755)."
   echo ""
   echo "Blast radius: writes ONLY ${POLICY_DST} and 4 files in ${SBIN_DIR}/oc-*. Zero changes to user \$HOME."
@@ -127,10 +138,13 @@ fi
 # --- APPLY MODE ---
 echo "[1/4] Validating policy JSON and audit scripts before installation..."
 python3 -m json.tool "$POLICY_SRC" >/dev/null
-zsh -n "${SCRIPT_DIR}/skills/macos-linux-sysadmin/scripts/mac_net_audit.sh" 2>/dev/null || true
+if command -v zsh >/dev/null 2>&1; then
+  zsh -n "${SCRIPT_DIR}/skills/macos-linux-sysadmin/scripts/mac_net_audit.sh"
+fi
 bash -n "${SCRIPT_DIR}/skills/macos-linux-sysadmin/scripts/linux_net_audit.sh"
-python3 -m py_compile "${SCRIPT_DIR}/skills/docker-compose-ops/scripts/docker_audit.py"
-python3 -m py_compile "${SCRIPT_DIR}/skills/prompt-injection-guard/scripts/scan.py"
+python3 -c 'import ast, pathlib, sys; [ast.parse(pathlib.Path(p).read_text(encoding="utf-8")) for p in sys.argv[1:]]' \
+  "${SCRIPT_DIR}/skills/docker-compose-ops/scripts/docker_audit.py" \
+  "${SCRIPT_DIR}/skills/prompt-injection-guard/scripts/scan.py"
 echo "  [OK] All source artifacts validated."
 
 echo "[2/4] Preparing ${POLICY_DIR} and ${SBIN_DIR}..."
@@ -144,7 +158,19 @@ if [[ -f "$POLICY_DST" ]]; then
 fi
 
 echo "[3/4] Installing root-owned V2 system policies -> ${POLICY_DST}..."
-install -o root -g "$ROOT_GROUP" -m 644 "$POLICY_SRC" "$POLICY_DST"
+TMP_POL="$(mktemp)"
+trap 'rm -f "$TMP_POL"' EXIT
+python3 - "$POLICY_SRC" "$TMP_POL" "$WITH_CONTEXT7" <<'PY'
+import json, pathlib, sys
+src, dst, ctx7 = sys.argv[1:4]
+cfg = json.loads(pathlib.Path(src).read_text(encoding="utf-8"))
+if ctx7 == "1":
+    pols = cfg.setdefault("policies", [])
+    # Insert right after mcp.use rules so allow takes effect cleanly
+    pols.append({"action": "mcp.use", "resource": "context7", "effect": "allow"})
+pathlib.Path(dst).write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
+PY
+install -o root -g "$ROOT_GROUP" -m 644 "$TMP_POL" "$POLICY_DST"
 
 echo "[4/4] Installing root-owned TOCTOU-free audit scripts -> ${SBIN_DIR}/oc-*..."
 for pair in "${SCRIPTS[@]}"; do
@@ -156,6 +182,9 @@ done
 echo ""
 echo "[OK] System hardening installed successfully!"
 ls -la "$POLICY_DST" "${SBIN_DIR}"/oc-*
+echo ""
+echo "IMPORTANT: Re-run user installer once so agents & skills bind to /usr/local/sbin/oc-*:"
+echo "  ./install.sh --apply$([[ $HEADLESS -eq 1 ]] && echo ' --headless')$([[ $WITH_CONTEXT7 -eq 1 ]] && echo ' --with-context7')"
 echo ""
 echo "Verify active policy merge with: opencode debug config"
 echo "Rollback anytime with:           sudo ./system-hardening.sh --uninstall"

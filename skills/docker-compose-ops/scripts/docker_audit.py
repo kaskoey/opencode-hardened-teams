@@ -167,7 +167,7 @@ def parse_compose_fallback(text: str):
             lst = services[cur_svc][cur_prop][0]
             if stripped.startswith("- "):
                 val = stripped[2:].strip()
-                if cur_prop == "volumes" and ":" in val and val.split(":", 1)[0].strip() in ("type", "source", "target", "read_only"):
+                if cur_prop in ("volumes", "ports") and ":" in val and val.split(":", 1)[0].strip() in ("type", "source", "target", "read_only", "published", "host_ip", "protocol", "mode"):
                     k2, v2 = val.split(":", 1)
                     cur_vol_item = {k2.strip(): v2.strip().strip("'\""), "_line": idx}
                     lst.append((cur_vol_item, idx))
@@ -183,18 +183,24 @@ def parse_compose_fallback(text: str):
     return services
 
 
-def check_port_exposure(port_str: str) -> bool:
-    """Return True if a published port spec binds publicly (not 127.0.0.1 / ::1 / localhost)."""
-    s = str(port_str).strip()
+def classify_port_exposure(port_str: str):
+    """Return exposure reason string if published port binds beyond loopback, else None."""
+    s = str(port_str).strip().strip("'\"")
     if not s:
-        return False
-    # Strip protocol suffix (/tcp, /udp)
+        return None
     s = s.split("/", 1)[0]
     if s.startswith(("127.0.0.1:", "[::1]:", "localhost:")):
-        return False
-    if ":" in s:
-        return True
-    return False
+        return None
+    if s.startswith(("0.0.0.0:", "[::]:", ":::")):
+        return "Port exposed on all interfaces (consider 127.0.0.1:...)"
+    parts = s.split(":")
+    if len(parts) == 1 and re.match(r"^\d+(-\d+)?$", s):
+        return "Bare published port binds all interfaces (consider 127.0.0.1:...)"
+    if len(parts) == 2:
+        return "Port exposed on all interfaces (consider 127.0.0.1:...)"
+    if len(parts) >= 3:
+        return "Port bound to non-loopback host IP (verify interface firewall/exposure)"
+    return None
 
 
 def audit_services_from_yaml(path: str, data: dict, raw_lines: list):
@@ -203,61 +209,64 @@ def audit_services_from_yaml(path: str, data: dict, raw_lines: list):
     if not isinstance(services, dict):
         return findings
 
-    def find_line(needle: str, fallback: int = 1) -> int:
-        for i, ln in enumerate(raw_lines, 1):
-            if needle in strip_inline_comment(ln):
+    def find_line(needle: str, start: int = 1, fallback: int = 1) -> int:
+        start_idx = max(1, start)
+        for i in range(start_idx, len(raw_lines) + 1):
+            if needle in strip_inline_comment(raw_lines[i - 1]):
                 return i
         return fallback
 
     for svc_name, cfg in services.items():
         if not isinstance(cfg, dict):
             continue
-        svc_line = find_line(f"{svc_name}:", 1)
+        svc_line = find_line(f"{svc_name}:", 1, 1)
 
         img = str(cfg.get("image") or "").strip()
         if img:
             low = img.lower()
             if any(db in low for db in DB_IMAGES) and (low.endswith(":latest") or ":" not in low.split("/")[-1]):
-                findings.append(("HIGH", f"{path}:{find_line(img, svc_line)}", f"[{svc_name}] Stateful DB image unpinned/latest: {img}"))
+                findings.append(("HIGH", f"{path}:{find_line(img, svc_line, svc_line)}", f"[{svc_name}] Stateful DB image unpinned/latest: {img}"))
 
         if cfg.get("privileged") is True or str(cfg.get("privileged", "")).lower() == "true":
-            findings.append(("HIGH", f"{path}:{find_line('privileged', svc_line)}", f"[{svc_name}] privileged: true enabled"))
+            findings.append(("HIGH", f"{path}:{find_line('privileged', svc_line, svc_line)}", f"[{svc_name}] privileged: true enabled"))
 
         if str(cfg.get("pid", "")).strip().lower() == "host":
-            findings.append(("HIGH", f"{path}:{find_line('pid:', svc_line)}", f"[{svc_name}] pid: host shares host PID namespace"))
+            findings.append(("HIGH", f"{path}:{find_line('pid:', svc_line, svc_line)}", f"[{svc_name}] pid: host shares host PID namespace"))
 
         if str(cfg.get("userns_mode", "")).strip().lower() == "host":
-            findings.append(("HIGH", f"{path}:{find_line('userns_mode', svc_line)}", f"[{svc_name}] userns_mode: host disables user namespace isolation"))
+            findings.append(("HIGH", f"{path}:{find_line('userns_mode', svc_line, svc_line)}", f"[{svc_name}] userns_mode: host disables user namespace isolation"))
 
         caps = cfg.get("cap_add") or []
         if isinstance(caps, list):
             for c in caps:
                 cu = str(c).strip().upper().removeprefix("CAP_")
                 if cu in DANGEROUS_CAPS:
-                    findings.append(("HIGH", f"{path}:{find_line(str(c), svc_line)}", f"[{svc_name}] Dangerous capability added: {c}"))
+                    findings.append(("HIGH", f"{path}:{find_line(str(c), svc_line, svc_line)}", f"[{svc_name}] Dangerous capability added: {c}"))
 
         sec_opts = cfg.get("security_opt") or []
         if isinstance(sec_opts, list):
             for opt in sec_opts:
                 so = str(opt).lower()
                 if "unconfined" in so:
-                    findings.append(("HIGH", f"{path}:{find_line(str(opt), svc_line)}", f"[{svc_name}] Weakened security_opt: {opt}"))
+                    findings.append(("HIGH", f"{path}:{find_line(str(opt), svc_line, svc_line)}", f"[{svc_name}] Weakened security_opt: {opt}"))
 
         nm = str(cfg.get("network_mode") or "").strip()
         ports = cfg.get("ports") or []
         if nm == "host":
-            findings.append(("INFO", f"{path}:{find_line('network_mode', svc_line)}", f"[{svc_name}] network_mode: host"))
+            findings.append(("INFO", f"{path}:{find_line('network_mode', svc_line, svc_line)}", f"[{svc_name}] network_mode: host"))
         elif nm.startswith("service:") and ports:
-            findings.append(("CRITICAL", f"{path}:{find_line('ports:', svc_line)}", f"[{svc_name}] ports declared on service using network_mode={nm}"))
+            findings.append(("CRITICAL", f"{path}:{find_line('ports:', svc_line, svc_line)}", f"[{svc_name}] ports declared on service using network_mode={nm}"))
 
         if isinstance(ports, list):
             for p in ports:
                 if isinstance(p, dict):
                     host_ip = str(p.get("host_ip") or "").strip()
                     if host_ip not in ("127.0.0.1", "::1", "localhost"):
-                        findings.append(("MEDIUM", f"{path}:{find_line('ports:', svc_line)}", f"[{svc_name}] Published port not bound to loopback (host_ip={host_ip or '0.0.0.0'})"))
-                elif check_port_exposure(str(p)):
-                    findings.append(("MEDIUM", f"{path}:{find_line(str(p), svc_line)}", f"[{svc_name}] Port exposed on all interfaces (consider 127.0.0.1:...): {p}"))
+                        findings.append(("MEDIUM", f"{path}:{find_line('ports:', svc_line, svc_line)}", f"[{svc_name}] Published port not bound to loopback (host_ip={host_ip or '0.0.0.0'})"))
+                else:
+                    reason = classify_port_exposure(str(p))
+                    if reason:
+                        findings.append(("MEDIUM", f"{path}:{find_line(str(p), svc_line, svc_line)}", f"[{svc_name}] {reason}: {p}"))
 
         vols = cfg.get("volumes") or []
         if isinstance(vols, list):
@@ -267,18 +276,18 @@ def audit_services_from_yaml(path: str, data: dict, raw_lines: list):
                     ro = v.get("read_only") is True or str(v.get("read_only", "")).lower() == "true"
                     if any(sp in src for sp in DOCKER_SOCK_PATHS):
                         if not ro:
-                            findings.append(("HIGH", f"{path}:{find_line('docker.sock', svc_line)}", f"[{svc_name}] Writable docker.sock bind mount (long syntax)"))
+                            findings.append(("HIGH", f"{path}:{find_line('docker.sock', svc_line, svc_line)}", f"[{svc_name}] Writable docker.sock bind mount (long syntax)"))
                         else:
-                            findings.append(("INFO", f"{path}:{find_line('docker.sock', svc_line)}", f"[{svc_name}] Read-only docker.sock bind mount (long syntax)"))
+                            findings.append(("INFO", f"{path}:{find_line('docker.sock', svc_line, svc_line)}", f"[{svc_name}] Read-only docker.sock bind mount (long syntax)"))
                 else:
                     vs = str(v).strip()
                     if any(sp in vs for sp in DOCKER_SOCK_PATHS):
                         parts = vs.split(":")
                         opts = parts[2].split(",") if len(parts) >= 3 else []
                         if "ro" in [o.strip() for o in opts]:
-                            findings.append(("INFO", f"{path}:{find_line('docker.sock', svc_line)}", f"[{svc_name}] Read-only docker.sock mount (:ro)"))
+                            findings.append(("INFO", f"{path}:{find_line('docker.sock', svc_line, svc_line)}", f"[{svc_name}] Read-only docker.sock mount (:ro)"))
                         else:
-                            findings.append(("HIGH", f"{path}:{find_line('docker.sock', svc_line)}", f"[{svc_name}] Writable docker.sock mount (consider :ro or socket proxy)"))
+                            findings.append(("HIGH", f"{path}:{find_line('docker.sock', svc_line, svc_line)}", f"[{svc_name}] Writable docker.sock mount (consider :ro or socket proxy)"))
 
         env = cfg.get("environment")
         env_pairs = []
@@ -292,7 +301,7 @@ def audit_services_from_yaml(path: str, data: dict, raw_lines: list):
                     env_pairs.append((k.strip(), v.strip()))
         for k, v in env_pairs:
             if SECRET_KEY_RE.search(k) and v and not v.startswith("$") and v.lower() not in ("true", "false", "0", "1"):
-                findings.append(("HIGH", f"{path}:{find_line(k, svc_line)}", f"[{svc_name}] Possible literal secret in environment key '{k}' (use .env/${{VAR}})"))
+                findings.append(("HIGH", f"{path}:{find_line(k, svc_line, svc_line)}", f"[{svc_name}] Possible literal secret in environment key '{k}' (use .env/${{VAR}})"))
 
         if not cfg.get("logging"):
             findings.append(("INFO", f"{path}:{svc_line}", f"[{svc_name}] No per-service logging cap (verify /etc/docker/daemon.json has log-opts)"))
@@ -347,8 +356,14 @@ def audit_services_from_fallback(path: str, services: dict):
 
         for p_item in ports_list:
             pval, pln = p_item if isinstance(p_item, tuple) else (p_item, svc_line)
-            if check_port_exposure(str(pval)):
-                findings.append(("MEDIUM", f"{path}:{pln}", f"[{svc_name}] Port exposed on all interfaces (consider 127.0.0.1:...): {pval}"))
+            if isinstance(pval, dict):
+                host_ip = str(pval.get("host_ip") or "").strip()
+                if host_ip not in ("127.0.0.1", "::1", "localhost"):
+                    findings.append(("MEDIUM", f"{path}:{pln}", f"[{svc_name}] Published port not bound to loopback (host_ip={host_ip or '0.0.0.0'})"))
+            else:
+                reason = classify_port_exposure(str(pval))
+                if reason:
+                    findings.append(("MEDIUM", f"{path}:{pln}", f"[{svc_name}] {reason}: {pval}"))
 
         vols_list = meta["volumes"][0] if "volumes" in meta and isinstance(meta["volumes"][0], list) else []
         for v_item in vols_list:
@@ -438,7 +453,11 @@ def main():
     else:
         print("/etc/docker/daemon.json: absent")
 
-    has_docker = shutil.which("docker") is not None
+    # Hard-pin PATH to system directories before resolving docker (prevents PATH hijacking)
+    pinned_path = "/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin"
+    os.environ["PATH"] = pinned_path
+    docker_bin = shutil.which("docker", path=pinned_path)
+    has_docker = docker_bin is not None
     crit_high = 0
     for f in files:
         print(f"\n--- {f} ---")
@@ -446,7 +465,7 @@ def main():
         is_safe_reg = (not os.path.islink(f)) and os.path.isfile(f) and stat.S_ISREG(os.lstat(f).st_mode)
         if has_docker and is_safe_reg:
             try:
-                r = subprocess.run(["docker", "compose", "-f", f, "config", "-q"], capture_output=True, text=True, timeout=15)
+                r = subprocess.run([docker_bin, "compose", "-f", f, "config", "-q"], capture_output=True, text=True, timeout=15)
                 if r.returncode != 0:
                     crit_high += 1
                     print(f"  [CRITICAL] {f}:0  docker compose config -q failed: {scrub_stderr(r.stderr or r.stdout)}")

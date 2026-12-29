@@ -584,6 +584,36 @@
     },
     {
       "action": "tool.use",
+      "resource": "edit:*.env.example",
+      "effect": "allow"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:*.env.sample",
+      "effect": "allow"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:*.env.template",
+      "effect": "allow"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:**/.env.example",
+      "effect": "allow"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:**/.env.sample",
+      "effect": "allow"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:**/.env.template",
+      "effect": "allow"
+    },
+    {
+      "action": "tool.use",
       "resource": "shell:sudo *",
       "effect": "deny"
     },
@@ -729,6 +759,51 @@
     },
     {
       "action": "tool.use",
+      "resource": "shell:rm -fr /*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:rm -fr ~*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:rm -fr $HOME*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:rm -fr /Users/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:rm -fr /home*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:rm -f -r /*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:rm -r -f /*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:rm -f -r ~*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:rm -r -f ~*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
       "resource": "shell:/bin/rm -rf /*",
       "effect": "deny"
     },
@@ -740,6 +815,21 @@
     {
       "action": "tool.use",
       "resource": "shell:/bin/rm -rf $HOME*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:/bin/rm -fr /*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:/bin/rm -fr ~*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:/bin/rm -fr $HOME*",
       "effect": "deny"
     },
     {
@@ -810,6 +900,31 @@
     {
       "action": "tool.use",
       "resource": "shell:*/pbpaste*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:file *-f*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:file *-m*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:file *--files-from*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:file *--magic-file*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:wc *--files0-from*",
       "effect": "deny"
     },
     {
@@ -954,6 +1069,51 @@
     },
     {
       "action": "tool.use",
+      "resource": "shell:ls*>*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:git status*>*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:git diff*>*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:git log*>*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:git branch*>*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:git rev-parse*>*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:stat*>*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:pwd*>*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:which*>*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
       "resource": "shell:*oc-mac-net-audit*>*",
       "effect": "deny"
     },
@@ -989,6 +1149,11 @@
     },
     {
       "action": "tool.use",
+      "resource": "shell:*/.config/opencode*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
       "resource": "shell:*~/.local/share/opencode*",
       "effect": "deny"
     },
@@ -1004,17 +1169,127 @@
     },
     {
       "action": "tool.use",
-      "resource": "shell:*~/.ssh/id_*",
+      "resource": "shell:*/.local/share/opencode*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:*$HOME/.ssh/id_*",
+      "resource": "shell:*~/.ssh/*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:*${HOME}/.ssh/id_*",
+      "resource": "shell:*$HOME/.ssh/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*${HOME}/.ssh/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*/.ssh/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*~/.aws/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*$HOME/.aws/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*${HOME}/.aws/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*/.aws/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*~/.kube/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*$HOME/.kube/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*${HOME}/.kube/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*/.kube/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*~/.config/gh/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*$HOME/.config/gh/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*${HOME}/.config/gh/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*/.config/gh/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*~/.gnupg/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*$HOME/.gnupg/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*${HOME}/.gnupg/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*/.gnupg/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*~/Downloads/*.conf*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*$HOME/Downloads/*.conf*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*${HOME}/Downloads/*.conf*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*/Downloads/*.conf*",
       "effect": "deny"
     }
   ],
@@ -1121,22 +1396,12 @@
     },
     {
       "action": "shell",
-      "resource": "wc *",
-      "effect": "allow"
-    },
-    {
-      "action": "shell",
       "resource": "pwd",
       "effect": "allow"
     },
     {
       "action": "shell",
       "resource": "which *",
-      "effect": "allow"
-    },
-    {
-      "action": "shell",
-      "resource": "file *",
       "effect": "allow"
     },
     {
@@ -1705,6 +1970,36 @@
       "effect": "deny"
     },
     {
+      "action": "edit",
+      "resource": "*.env.example",
+      "effect": "allow"
+    },
+    {
+      "action": "edit",
+      "resource": "*.env.sample",
+      "effect": "allow"
+    },
+    {
+      "action": "edit",
+      "resource": "*.env.template",
+      "effect": "allow"
+    },
+    {
+      "action": "edit",
+      "resource": "**/.env.example",
+      "effect": "allow"
+    },
+    {
+      "action": "edit",
+      "resource": "**/.env.sample",
+      "effect": "allow"
+    },
+    {
+      "action": "edit",
+      "resource": "**/.env.template",
+      "effect": "allow"
+    },
+    {
       "action": "shell",
       "resource": "sudo *",
       "effect": "deny"
@@ -1851,6 +2146,51 @@
     },
     {
       "action": "shell",
+      "resource": "rm -fr /*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm -fr ~*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm -fr $HOME*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm -fr /Users/*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm -fr /home*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm -f -r /*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm -r -f /*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm -f -r ~*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm -r -f ~*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
       "resource": "/bin/rm -rf /*",
       "effect": "deny"
     },
@@ -1862,6 +2202,21 @@
     {
       "action": "shell",
       "resource": "/bin/rm -rf $HOME*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm -fr /*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm -fr ~*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm -fr $HOME*",
       "effect": "deny"
     },
     {
@@ -1932,6 +2287,31 @@
     {
       "action": "shell",
       "resource": "*/pbpaste*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "file *-f*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "file *-m*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "file *--files-from*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "file *--magic-file*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "wc *--files0-from*",
       "effect": "deny"
     },
     {
@@ -2076,6 +2456,51 @@
     },
     {
       "action": "shell",
+      "resource": "ls*>*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git status*>*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git diff*>*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git log*>*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git branch*>*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git rev-parse*>*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "stat*>*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "pwd*>*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "which*>*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
       "resource": "*oc-mac-net-audit*>*",
       "effect": "deny"
     },
@@ -2111,6 +2536,11 @@
     },
     {
       "action": "shell",
+      "resource": "*/.config/opencode*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
       "resource": "*~/.local/share/opencode*",
       "effect": "deny"
     },
@@ -2126,17 +2556,127 @@
     },
     {
       "action": "shell",
-      "resource": "*~/.ssh/id_*",
+      "resource": "*/.local/share/opencode*",
       "effect": "deny"
     },
     {
       "action": "shell",
-      "resource": "*$HOME/.ssh/id_*",
+      "resource": "*~/.ssh/*",
       "effect": "deny"
     },
     {
       "action": "shell",
-      "resource": "*${HOME}/.ssh/id_*",
+      "resource": "*$HOME/.ssh/*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*${HOME}/.ssh/*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*/.ssh/*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*~/.aws/*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*$HOME/.aws/*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*${HOME}/.aws/*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*/.aws/*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*~/.kube/*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*$HOME/.kube/*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*${HOME}/.kube/*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*/.kube/*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*~/.config/gh/*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*$HOME/.config/gh/*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*${HOME}/.config/gh/*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*/.config/gh/*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*~/.gnupg/*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*$HOME/.gnupg/*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*${HOME}/.gnupg/*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*/.gnupg/*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*~/Downloads/*.conf*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*$HOME/Downloads/*.conf*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*${HOME}/Downloads/*.conf*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*/Downloads/*.conf*",
       "effect": "deny"
     }
   ],

@@ -44,13 +44,7 @@ permissions:
     resource: "ls *"
     effect: allow
   - action: shell
-    resource: "wc *"
-    effect: allow
-  - action: shell
     resource: "pwd"
-    effect: allow
-  - action: shell
-    resource: "file *"
     effect: allow
   - action: shell
     resource: "stat *"
@@ -79,6 +73,9 @@ permissions:
   - action: shell
     resource: "__SCRIPT_PREFIX__/oc-injection-scan *"
     effect: allow
+  - action: shell
+    resource: "*>*"
+    effect: deny
   - action: shell
     resource: "git diff *--output*"
     effect: deny

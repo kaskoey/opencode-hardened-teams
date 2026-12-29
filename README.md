@@ -78,8 +78,8 @@ Workflow slash commands: `/check` (pre-commit hygiene), `/review` (read-only git
 │   └── test_security_suite.py               # Automated tests for scan.py, docker_audit.py, V2 policies/permissions & 23 agents
 ├── config/
 │   ├── opencode.template.json               # Lean V2 policies + default-ask permissions template
-│   ├── system-policies.mac.json             # Root-owned Precedence #2 policies (macOS)
-│   ├── system-policies.linux.json           # Root-owned Precedence #2 policies (Linux / headless)
+│   ├── system-policies.desktop.json         # Root-owned Precedence #2 policies (macOS & Linux desktop)
+│   ├── system-policies.headless.json        # Root-owned Precedence #2 policies (headless Linux servers)
 │   ├── dcp.jsonc                            # Dynamic Context Pruning config
 │   ├── AGENTS.mac.md                        # Compact global rules for macOS (35 lines, SSOT)
 │   └── AGENTS.linux.md                      # Compact global rules for Linux servers (35 lines, SSOT)
@@ -130,10 +130,10 @@ Installs **un-overridable V2 `policies`** at Precedence #2 (`/Library/Applicatio
 # Preview exact root actions & blast radius
 ./system-hardening.sh --dry-run
 
-# Apply on macOS / Linux desktop (or pass --headless on servers)
+# Apply on macOS / Linux desktop (or pass --headless on servers; add --with-context7 if opted in)
 sudo ./system-hardening.sh --apply
 
-# Re-run user installer so agents/AGENTS.md bind directly to /usr/local/sbin/oc-*
+# Re-run user installer once so agents & skills bind directly to /usr/local/sbin/oc-*
 ./install.sh --apply
 
 # Rollback root hardening anytime

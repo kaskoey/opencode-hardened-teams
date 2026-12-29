@@ -7,8 +7,8 @@ description: "macOS & Linux systems engineering, daemon/launchd/systemd hardenin
 
 ## 1. Run Deterministic Read-Only Snapshot FIRST
 Before claiming network, DNS, VPN, firewall, or service facts, run the matching read-only script (zero writes, zero sudo, zero secret reads):
-- **macOS:** `oc-mac-net-audit`
-- **Linux (Debian/Ubuntu/server):** `oc-linux-net-audit`
+- **macOS:** `__SCRIPT_PREFIX__/oc-mac-net-audit`
+- **Linux (Debian/Ubuntu/server):** `__SCRIPT_PREFIX__/oc-linux-net-audit`
 Always verify the **active running config path** from `ps aux` / `launchctl` / `systemctl cat` — NEVER assume unused `/opt/homebrew/etc/` stock templates are active.
 
 ## 2. Ground Truth & Effective Merged State
