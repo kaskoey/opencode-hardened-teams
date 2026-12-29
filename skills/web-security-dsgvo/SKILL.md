@@ -1,13 +1,13 @@
 ---
 name: web-security-dsgvo
-description: "Technical web security and GDPR/DSGVO/TDDDG audit (XSS, CSP/headers, VITE_ secrets, pre-consent fonts/CDNs/trackers, cookies, PII, Impressum/Datenschutz). Use when auditing or hardening websites, web apps, or web games for security or DSGVO compliance. Do NOT use for pure macOS/Linux OS/VPN/firewall audits or non-web CLI tools."
+description: "Technical web security and GDPR/ePrivacy (incl. German GDPR/ePrivacy) audit (XSS, CSP/headers, VITE_ secrets, pre-consent fonts/CDNs/trackers, cookies, PII, Impressum/Datenschutz). Use when auditing or hardening websites, web apps, or web games for security or GDPR compliance. Do NOT use for pure macOS/Linux OS/VPN/firewall audits or non-web CLI tools."
 ---
 
-# Web Security & DSGVO (Technical Audit)
+# Web Security & GDPR (Technical Audit)
 
-Perform a structured, evidence-based technical security and privacy (DSGVO / TDDDG) audit of a web project (Vite, React, TypeScript, static sites, or web games).
+Perform a structured, evidence-based technical security and privacy (GDPR / TDDDG) audit of a web project (Vite, React, TypeScript, static sites, or web games).
 
-> **Scope note:** This is a **technical** audit. It verifies observable code, headers, network requests, and browser storage, and does **not** replace formal legal advice (Rechtsberatung).
+> **Scope note:** This is a **technical** audit. It verifies observable code, headers, network requests, and browser storage, and does **not** replace formal legal advice (formal legal counsel).
 
 ---
 
@@ -43,7 +43,7 @@ Inspect the codebase (`src/`, `index.html`, `vite.config.*`, `package.json`, ser
 
 When a local dev/preview server (e.g. `http://localhost:5173` or `http://localhost:4173`) or staging URL is reachable, run these checks in a **fresh browser state before interacting with any consent banner**:
 
-1. **Pre-Consent Network Audit (DSGVO / Art. 6 / § 25 TDDDG)**
+1. **Pre-Consent Network Audit (GDPR / Art. 6 / § 25 TDDDG)**
    - Record all outbound network requests on initial page load **before any consent click**.
    - Flag any third-party request that leaks user IP/metadata without consent, especially:
      - External fonts (`fonts.googleapis.com`, `fonts.gstatic.com`, Typekit, CDN fonts) — recommend self-hosting via `@fontsource/*` or local `public/fonts/`.
@@ -57,7 +57,7 @@ When a local dev/preview server (e.g. `http://localhost:5173` or `http://localho
    - Verify session/auth cookies have `HttpOnly`, `Secure` (on HTTPS), and `SameSite=Lax` or `Strict`.
 
 3. **Consent Banner Verification (only if non-essential services are used)**
-   - Verify "Reject / Nur notwendige" is as easy and prominent on the first layer as "Accept" (no dark patterns, no pre-selected non-essential categories).
+   - Verify "Reject / Essential only" is as easy and prominent on the first layer as "Accept" (no dark patterns, no pre-selected non-essential categories).
    - Verify rejecting actually keeps third-party requests and cookies blocked, and that consent can be revoked easily later.
    - If the site uses **no** non-essential cookies/trackers/third-party embeds, note that a cookie banner is typically unnecessary.
 
@@ -75,16 +75,16 @@ When a local dev/preview server (e.g. `http://localhost:5173` or `http://localho
 
 ---
 
-## Phase 3: Forms, Legal Links & Data Minimization (DSGVO)
+## Phase 3: Forms, Legal Links & Data Minimization (GDPR)
 
 1. **Forms (Contact, Auth, Intake, Checkout)**
    - Check **data minimization**: are non-essential fields wrongly marked `required`?
    - Check that no marketing/newsletter consent checkbox is pre-checked (`defaultChecked` / `checked`).
-   - Check for a clear privacy notice link near form submission and note any third-party form/email/CRM endpoints that require a DPA (AVV) and disclosure in the Datenschutzerklärung.
+   - Check for a clear privacy notice link near form submission and note any third-party form/email/CRM endpoints that require a Data Processing Agreement (DPA) and disclosure in the Privacy Policy.
    - Verify PII is never placed in URL query strings (where it leaks into browser history, server logs, and `Referer` headers).
 
 2. **Mandatory Links Accessibility**
-   - Check that **Impressum** (§ 5 DDG) and **Datenschutzerklärung** (Art. 13 DSGVO) links are present in the layout/footer and remain clickable even if a consent modal is open.
+   - Check that **Legal Notice / Imprint** (e.g., § 5 DDG in Germany) and **Privacy Policy** (GDPR Art. 13) links are present in the layout/footer and remain clickable even if a consent modal is open.
 
 3. **Data & Logging Hygiene**
    - Check error reporting (Sentry, custom loggers, server logs) for scrubbing of PII (emails, names, free-text user messages, auth headers, IPs).
@@ -102,7 +102,7 @@ Present findings cleanly grouped by severity:
 
 For every finding, provide:
 1. **Location / Evidence** (exact file path & line number, or exact URL / header / cookie observed)
-2. **Risk** (Security or DSGVO/TDDDG impact)
+2. **Risk** (Security or GDPR/ePrivacy impact)
 3. **Concrete Fix** (ready-to-apply code or config snippet)
 
-End with a brief reminder that this technical audit does not replace legal review of Impressum, Datenschutzerklärung, or AVVs.
+End with a brief reminder that this technical audit does not replace legal review of your Imprint, Privacy Policy, or DPAs.

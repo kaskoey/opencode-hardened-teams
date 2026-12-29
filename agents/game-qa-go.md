@@ -20,5 +20,5 @@ Role: **Game QA Reviewer (Go-ZDR)** (`hy4-flash#high`, Tencent cross-family, 1M,
   1. Logic/physics: `dt` clamp/substeps, collision tunneling, save races, softlocks, bound `rAF` (no `Illegal invocation`).
   2. Perf/leaks: per-frame allocs, `O(n^2)` collisions, DPR `<= 2`, full `dispose()` (material arrays, enemy materials, textures, `RoomEnvironment`, named listeners, `renderer.dispose()`).
   3. 3D/assets: lighting/env/SRGB (no black PBR), scale/pivot, `SkeletonUtils.clone()`, local `DRACOLoader`, camera/HUD clipping (screenshot).
-  4. Input/Audio/A11y/DSGVO: sticky keys, scoped `preventDefault()`, gesture/mute + wired SFX, `try/catch` `localStorage`, XSS, WCAG 2.2 AA + 2.5.3, **ZERO external CDNs**.
+  4. Input/Audio/A11y/GDPR: sticky keys, scoped `preventDefault()`, gesture/mute + wired SFX, `try/catch` `localStorage`, XSS, WCAG 2.2 AA + 2.5.3, **ZERO external CDNs**.
 - **Return (`<= 25 lines`):** Strict Latin script ONLY (DE/EN) — ZERO Chinese/CJK characters or fullwidth punctuation! Grouped `Critical`/`High`/`Medium`/`Low` with exact `file:line`, cause & fix (verify claims to avoid false positives) — or `PASS` with verified scope. Follow `AGENTS.md` strictly.

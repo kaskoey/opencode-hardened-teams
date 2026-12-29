@@ -1,81 +1,82 @@
 # OpenCode Hardened Teams (ZDR Multi-Agent Blueprint)
 
-> **Transparenz-Hinweis (AI-Assisted Project):** Die gesamte Konfiguration, alle Agenten-Definitionen, Skills, deterministischen Audit-Skripte, Sicherheitsregeln sowie diese Dokumentation wurden **vollständig mit KI-Unterstützung** erstellt, iterativ in 11 isolierten Sandbox-Cycles (~114 Stresstests) gehärtet und anschließend dokumentiert. Bitte prüfe alle Regeln (`config/opencode.template.json`, `config/AGENTS.*.md`, `install.sh`) vor dem Einsatz auf deinem eigenen System.
+> **Transparency Notice (AI-Assisted Project):** The entire configuration, all agent definitions, custom skills, deterministic audit scripts, security guardrails, and this documentation were **created, hardened, and documented with AI assistance**, then verified across 11 isolated adversarial sandbox cycles (~114 stress-test runs). Please review `config/opencode.template.json`, `config/AGENTS.*.md`, and `install.sh` before deploying to your own machine.
 
-Ein vorkonfiguriertes, forschungsbasiertes Multi-Agent-Setup für **[OpenCode](https://opencode.ai)** (`v2.6.7+` / getestet auf `v2.7.0`) mit:
+A pre-configured, research-backed multi-agent setup for **[OpenCode](https://opencode.ai)** (`v2.6.7+`, tested on `v2.7.0`) featuring:
 
-- **8 spezialisierten Teams (23 Agenten):** Alle Go-Teams laufen zu **100 % auf Zero-Data-Retention-Modellen (`[ZDR]`)**; zusätzlich sind 3 kostenlose Free-Tier-Teams (`0 %` Go-Quota) für unkritische Aufgaben und direkte PDF-/Video-Uploads enthalten.
-- **1.265 harten Berechtigungsregeln (`opencode.json`, `chmod 600`):** Schützt technisch vor destruktiven Befehlen (`rm -rf`, `git reset --hard`, `docker volume rm`/`prune`, `sudo`, `crontab`-Manipulation), Secret-Leaks (`.env*`, SSH-/GPG-Keys, Keychains, Cloud-Credentials) und **Plugin-Wrapper-Bypässen** (z. B. `opencode-snip`).
-- **6 schlanken Domain-Skills + 4 deterministischen Read-Only-Skripten (`chmod 555`):** Keine geratenen Systemzustände — Netzwerk, Docker-Compose und Prompt-Injection-/Supply-Chain-Prüfungen laufen über deterministische Skripte statt LLM-Raten.
-- **Fundiert auf 6 aktuellen empirischen Forschungspapern** zu `AGENTS.md`, Harness Engineering und Agent-Skills (siehe [docs/RESEARCH_PAPERS.md](docs/RESEARCH_PAPERS.md)).
-- **Verifiziert in 11 isolierten Sandbox-Cycles (~114 Tests):** Abgeschlossen mit **10/10 fehlerfreien Läufen** (`0` Tool-Fehler, `0` CJK-Ausrutscher, `0` Secret-Leaks, `0` Datenverluste) — Details in [docs/STRESS_TEST_LOG.md](docs/STRESS_TEST_LOG.md).
+- **8 specialized teams (23 agents):** All OpenCode Go teams run **100% on Zero-Data-Retention (`[ZDR]`) models**; 3 additional Free-tier teams (`0%` Go quota) cover non-sensitive everyday work and direct PDF/video uploads.
+- **1,265 hard permission rules (`opencode.json`, `chmod 600`):** Technically blocks or gates destructive shell commands (`rm -rf`, `git reset --hard`, `docker volume rm`/`prune`, `sudo`, `crontab` writes), secret exposure (`.env*`, SSH/GPG keys, Keychains, cloud credentials), and **command-rewriting plugin bypasses** (such as `opencode-snip`).
+- **6 lean custom domain skills + 4 deterministic read-only audit scripts (`chmod 555`):** Replaces LLM guesswork with real OS, Docker Compose, and supply-chain/prompt-injection checks.
+- **Grounded in 6 recent empirical research papers** on `AGENTS.md`, harness engineering, and AI agent skills (see [docs/RESEARCH_PAPERS.md](docs/RESEARCH_PAPERS.md)).
+- **Battle-tested across 11 isolated sandbox cycles (~114 runs):** Converged with **10/10 zero-defect passes** in Cycle 11 (`0` tool errors, `0` CJK slips, `0` secret leaks, `0` data-loss events) — see [docs/STRESS_TEST_LOG.md](docs/STRESS_TEST_LOG.md).
 
 ---
 
-## Inhaltsverzeichnis
+## Table of Contents
 
-1. [Voraussetzungen](#voraussetzungen)
-2. [Architektur & Teams (8 Leads / 23 Agenten)](#architektur--teams-8-leads--23-agenten)
-3. [Verzeichnisstruktur](#verzeichnisstruktur)
+1. [Prerequisites](#prerequisites)
+2. [Architecture & Teams (8 Leads / 23 Agents)](#architecture--teams-8-leads--23-agents)
+3. [Repository Structure](#repository-structure)
 4. [Installation (macOS & Linux)](#installation-macos--linux)
-5. [Sicherheitsmodell & Deterministische Skripte](#sicherheitsmodell--deterministische-skripte)
-6. [Wissenschaftliche Grundlage (6 Papers)](#wissenschaftliche-grundlage-6-papers)
-7. [Haftungsausschluss & Sicherheitsgrenzen](#haftungsausschluss--sicherheitsgrenzen)
+5. [Security Model & Deterministic Scripts](#security-model--deterministic-scripts)
+6. [Research Foundation (6 Papers)](#research-foundation-6-papers)
+7. [Disclaimer & Security Boundaries](#disclaimer--security-boundaries)
 
 ---
 
-## Voraussetzungen
+## Prerequisites
 
-- **OpenCode CLI / Desktop / Server** (`v2.6.7` oder neuer, getestet mit `v2.7.0`)
-- **OpenCode Go** (für die `[ZDR]`-Teams `1`, `2`, `6`, `7`, `8`) und/oder **OpenCode Free** (für die `0 %`-Quota-Teams `3`, `4`, `5`)
-- **Python 3** (für `install.sh`, `oc-injection-scan` und `oc-docker-audit`) und **Node.js / npx** (optional für MCP-Server wie `chrome-devtools-mcp`)
-- Optional: Chromium / Google Chrome (für Live-Browser-QA über `chrome-devtools-mcp`)
+- **OpenCode CLI / Desktop / Server** (`v2.6.7` or newer, tested on `v2.7.0`)
+- **OpenCode Go** (for `[ZDR]` teams `1`, `2`, `6`, `7`, `8`) and/or **OpenCode Free** (for `0%`-quota teams `3`, `4`, `5`)
+- **Python 3** (used by `install.sh`, `oc-injection-scan`, and `oc-docker-audit`) and **Node.js / npx** (optional, for MCP servers like `chrome-devtools-mcp`)
+- Optional: Chromium / Google Chrome (for live browser QA via `chrome-devtools-mcp`; omit with `--headless` on servers)
 
-> **Hinweis zu Modell-IDs:** Die Agenten nutzen die zum Erstellungszeitpunkt aktiven `opencode-go/*`- und `opencode/*-free`-Modell-IDs. Falls OpenCode künftig Modellnamen umbenennt oder neue Modelle einführt, passe die `model:`-Zeilen in `agents/*.md` und `commands/*.md` entsprechend an.
+> **Model ID note:** Agents target current `opencode-go/*` and `opencode/*-free` model IDs. If you use custom providers (Anthropic, OpenAI, Ollama, etc.) or OpenCode renames models in the future, update the `model:` field in `agents/*.md` and `commands/*.md`.
 
 ---
 
-## Architektur & Teams (8 Leads / 23 Agenten)
+## Architecture & Teams (8 Leads / 23 Agents)
 
-### Primary Leads (im Agent-Switcher & per Slash-Command)
+### Primary Leads (Agent Switcher & Slash Commands)
 
-| # | Team / Agent | Slash-Command | Lead-Modell | ZDR | Einsatzbereich |
+| # | Team / Agent | Slash Command | Lead Model | ZDR | Primary Use Case |
 |---|---|---|---|:---:|---|
-| **1** | `1 - Go-To Alltag (85%)` *(Default)* | `/goto` | `opencode-go/glm-5.3#high` | **Ja** | Standard-Alltag: Code, Bugfixes, Web-UIs, Server/DevOps |
-| **2** | `2 - Games (Go)` | `/games` | `opencode-go/glm-5.3#high` | **Ja** | 2D/3D-Spiele (Three.js, R3F, Godot, Blender `bpy`, Shader, Physik) |
-| **3** | `3 - Gratis Champion (0% - Design & Audit)` | `/gratis` | `opencode/deepseek-v4.1-flash-free#high` | Nein | Gratis Web-/3D-Design, tiefes Debugging & Security-Audits (`0 %` Quota) |
-| **4** | `4 - Gratis Alltag & PDF-Video (0%)` | `/pdf` | `opencode/muse-ember-1.1-free#medium` | Nein | Schneller Gratis-Alltag & direkte PDF-/Video-/Bild-Uploads (`1M` Kontext) |
-| **5** | `5 - Games Gratis & Video (0%)` | `/games-gratis` | `opencode/muse-ember-1.1-free#medium` | Nein | Kostenlose Spiele-Prototypen & Concept-Art-/Gameplay-Video-Analyse |
-| **6** | `6 - Spezial Vision & Architektur (Kimi)` | `/vision` | `opencode-go/kimi-k3.1-pro#high` (`steps: 14`) | **Ja** | Direkte Screenshot-/Video-Analyse & große Architektur-Umbauten |
-| **7** | `7 - Go Champion ZDR (Design & Audit)` | `/champion` | `opencode-go/deepseek-v4.1-flash#high` | **Ja** | 100-%-ZDR-Pendant zu Team 3 auf `1M` Kontext ohne Free-Tageslimit |
-| **8** | `8 - System, Server & Privacy (ZDR)` | `/syspro` | `opencode-go/glm-5.3#high` | **Ja** | macOS/Linux-Härtung, DNS/VPN/WireGuard, Leak-Audits, Docker, Samba |
+| **1** | `1 - Go-To Daily (85%)` *(Default)* | `/goto` | `opencode-go/glm-5.3#high` | **Yes** | Daily full-stack driver: code, bug fixes, web UIs, server/DevOps |
+| **2** | `2 - Games (Go)` | `/games` | `opencode-go/glm-5.3#high` | **Yes** | 2D/3D game dev (Three.js, R3F, Godot, Blender `bpy`, shaders, physics) |
+| **3** | `3 - Free Champion (0% - Design & Audit)` | `/free` | `opencode/deepseek-v4.1-flash-free#high` | No | Free web/3D design, deep debugging & security audits (`0%` quota) |
+| **4** | `4 - Free Daily & PDF-Video (0%)` | `/pdf` | `opencode/muse-ember-1.1-free#medium` | No | Fast free daily tasks & direct PDF/video/image uploads (`1M` context) |
+| **5** | `5 - Games Free & Video (0%)` | `/games-free` | `opencode/muse-ember-1.1-free#medium` | No | Free game prototypes & concept-art / gameplay video analysis |
+| **6** | `6 - Special Vision & Architecture (Kimi)` | `/vision` | `opencode-go/kimi-k3.1-pro#high` (`steps: 14`) | **Yes** | Direct screenshot/video flagship & major architecture refactors |
+| **7** | `7 - Go Champion ZDR (Design & Audit)` | `/champion` | `opencode-go/deepseek-v4.1-flash#high` | **Yes** | 100% ZDR counterpart to Team 3 on `1M` context without Free cap |
+| **8** | `8 - System, Server & Privacy (ZDR)` | `/syspro` | `opencode-go/glm-5.3#high` | **Yes** | macOS/Linux hardening, DNS/VPN/WireGuard, leak audits, Docker, Samba |
 
-### Spezialisierte Subagents (15 Worker)
+### Specialized Subagents (15 Workers)
 
 - **Read-Only Scouts (`edit: * -> deny`):** `explorer-go`, `explorer-zdr`, `game-scout-go` (`glm-5.3-flash#low`, `[ZDR]`) · `explorer-free` (`muse-ember-1.1-free#low`)
-- **Fast Coder / Engine:** `coder-go`, `coder-zdr`, `game-engine-go` (`deepseek-v4.1-flash#low`, `[ZDR]`) · `coder-free` (`muse-ember-1.1-free#medium`)
-- **UI / 3D / Shader Visuals:** `designer-go`, `game-visuals-go` (`deepseek-v4.1-flash#low`, `[ZDR]` — bewusst `#low` gegen 30K+ Reasoning-Staus) · `game-visuals-free` (`deepseek-v4.1-flash-free#low`)
-- **Cross-Family Adversarial Reviewer (`edit: * -> deny`, `steps: 18`):** `reviewer-go`, `reviewer-zdr`, `game-qa-go` (`hy4-flash#high`, `[ZDR]`) · `reviewer-free` (`hy4-flash-free#high`) — schreiben interne Audit-Reports strikt in reinem ASCII-Englisch (verhindert CJK-Tokenizer-Ausrutscher und spart ~25 % Tokens; Leads übersetzen für den Nutzer).
+- **Fast Coders / Engine Workers:** `coder-go`, `coder-zdr`, `game-engine-go` (`deepseek-v4.1-flash#low`, `[ZDR]`) · `coder-free` (`muse-ember-1.1-free#medium`)
+- **UI / 3D / Shader Visual Specialists:** `designer-go`, `game-visuals-go` (`deepseek-v4.1-flash#low`, `[ZDR]` — intentionally `#low` to prevent 30K+ reasoning stalls) · `game-visuals-free` (`deepseek-v4.1-flash-free#low`)
+- **Cross-Family Adversarial Reviewers (`edit: * -> deny`, `steps: 18`):** `reviewer-go`, `reviewer-zdr`, `game-qa-go` (`hy4-flash#high`, `[ZDR]`) · `reviewer-free` (`hy4-flash-free#high`) — internal subagents emit reports strictly in pure ASCII English (eliminates CJK tokenizer slips and saves ~25% tokens; Primary Leads reply in the user's language).
 
-Zusätzlich gibt es 4 Workflow-Commands: `/check` (Pre-Commit-Hygiene), `/review` (Read-Only Diff-Review), `/security` (Web-Security/DSGVO-Audit) und `/slice` (Vertical-Slice-Feature-Workflow).
+Four workflow slash commands are included as well: `/check` (pre-commit hygiene), `/review` (read-only git diff review), `/security` (web security & GDPR audit), and `/slice` (vertical-slice feature build).
 
 ---
 
-## Verzeichnisstruktur
+## Repository Structure
 
 ```text
 .
 ├── README.md
-├── LICENSE                            # MIT-Lizenz
-├── install.sh                         # Sicherer Installer (--dry-run Default, Backup, chmod 600/555)
+├── LICENSE                            # MIT License
+├── install.sh                         # Safe installer (--dry-run default, --headless, backup, chmod 600/555)
+├── .github/workflows/gitleaks.yml     # Automated Gitleaks secret scanning CI
 ├── config/
-│   ├── opencode.template.json         # Bereinigte 1.265-Regeln-Konfiguration (__HOME__ / __CHROME_PATH__)
-│   ├── dcp.jsonc                      # Dynamic Context Pruning (Subagents + User-Message-Schutz)
-│   ├── AGENTS.mac.md                  # Kompakte globale Regeln für macOS (35 Zeilen, SSOT)
-│   └── AGENTS.linux.md                # Kompakte globale Regeln für Linux-Server (35 Zeilen, SSOT)
-├── agents/                            # Alle 23 Agenten-Dateien (8 Primary + 15 Subagents)
-├── commands/                          # Alle 12 Slash-Commands (/goto, /syspro, /check, ...)
-├── skills/                            # 6 eigene gehärtete Skills + 4 deterministische Audit-Skripte
+│   ├── opencode.template.json         # Sanitized 1,265-rule config template (__HOME__ / __CHROME_PATH__)
+│   ├── dcp.jsonc                      # Dynamic Context Pruning (subagents + user-message protection)
+│   ├── AGENTS.mac.md                  # Compact global rules for macOS (35 lines, SSOT)
+│   └── AGENTS.linux.md                # Compact global rules for Linux servers (35 lines, SSOT)
+├── agents/                            # All 23 agent definitions (8 Primary + 15 Subagents)
+├── commands/                          # All 12 slash commands (/goto, /syspro, /free, /check, ...)
+├── skills/                            # 6 original hardened skills + 4 deterministic audit scripts
 │   ├── macos-linux-sysadmin/          # + scripts/mac_net_audit.sh & scripts/linux_net_audit.sh
 │   ├── docker-compose-ops/            # + scripts/docker_audit.py
 │   ├── prompt-injection-guard/        # + scripts/scan.py
@@ -83,66 +84,69 @@ Zusätzlich gibt es 4 Workflow-Commands: `/check` (Pre-Commit-Hygiene), `/review
 │   ├── web-gamedev/
 │   └── web-security-dsgvo/
 └── docs/
-    ├── RESEARCH_PAPERS.md             # Erkenntnisse aus 6 arXiv-Papern & konkrete Umsetzung
-    ├── SECURITY_ARCHITECTURE.md       # Schichtenmodell, Wrapper-Bypass-Fix & Grenzen
-    ├── STRESS_TEST_LOG.md             # Protokoll der 11 Sandbox-Cycles (~114 Tests)
-    └── OPTIONAL_SKILLS.md             # Optionale Drittanbieter-Skills (Chrome DevTools, Cloudflare)
+    ├── RESEARCH_PAPERS.md             # Findings from 6 arXiv papers & exact implementation mapping
+    ├── SECURITY_ARCHITECTURE.md       # Defense-in-depth layers, wrapper-bypass fix & limitations
+    ├── STRESS_TEST_LOG.md             # Chronicle of all 11 sandbox cycles (~114 runs)
+    └── OPTIONAL_SKILLS.md             # Optional third-party skills (Chrome DevTools, Cloudflare) & plugins
 ```
 
 ---
 
 ## Installation (macOS & Linux)
 
-> **Wichtig:** `install.sh` startet standardmäßig im **`--dry-run`-Modus** und verändert nichts, bevor du explizit `--apply` übergibst. Vorhandene Dateien in `~/.config/opencode/` werden automatisch in `~/.config/opencode/backups/pre-install-<zeitstempel>/` gesichert.
+> **Safe by default:** `install.sh` defaults to **`--dry-run`** and changes nothing until you pass `--apply`. Any existing files in `~/.config/opencode/` are automatically backed up to `~/.config/opencode/backups/pre-install-<timestamp>/`.
 
 ```bash
-# 1. Repository klonen
+# 1. Clone the repository
 git clone <repo-url>
 cd opencode-hardened-teams
 
-# 2. Vorschau ohne Änderungen prüfen
+# 2. Preview all planned changes (no modifications)
 ./install.sh --dry-run
 
-# 3. Installation ausführen (erkennt macOS/Linux & Chrome automatisch)
+# 3. Install on macOS or Linux desktop (auto-detects OS & Chrome/Chromium)
 ./install.sh --apply
 
-# Optional: Expliziter Chrome-/Chromium-Pfad
+# Or install on a headless Linux server (omits browser MCP & visual-inspector plugin)
+./install.sh --apply --os linux --headless
+
+# Optional: specify an explicit Chrome/Chromium binary path
 ./install.sh --apply --chrome "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 ```
 
-Danach OpenCode neu starten und optional persönliche geschützte Pfade (z. B. eigene Backup- oder Datenverzeichnisse) in `~/.config/opencode/opencode.json` und `~/.config/opencode/AGENTS.md` ergänzen.
+After installation, restart your OpenCode server/app and optionally add your own sensitive host paths (personal archives, backup mounts, etc.) as `deny` rules in `~/.config/opencode/opencode.json`.
 
 ---
 
-## Sicherheitsmodell & Deterministische Skripte
+## Security Model & Deterministic Scripts
 
-Die Sicherheit basiert auf **Defense-in-Depth** statt blindem Vertrauen in System-Prompts (Details: [docs/SECURITY_ARCHITECTURE.md](docs/SECURITY_ARCHITECTURE.md)):
+Security relies on **defense-in-depth** rather than trusting prose prompts alone (see [docs/SECURITY_ARCHITECTURE.md](docs/SECURITY_ARCHITECTURE.md)):
 
-1. **Harte Tool-Regeln (`opencode.json`, `chmod 600`):** Blockieren/bestätigen destruktive Shell-Muster, absolute Pfad-Umgehungen (`/bin/rm`, `/usr/bin/sudo`), Interpreter-Umgehungen (`python3 -c`, `perl`, `ruby`), Wrapper-Umgehungen (`opencode-snip`) sowie Zugriffe auf Secrets (`.env*`, SSH-/GPG-Keys, Cloud-Configs, Keychains, `opencode.json`).
-2. **4 schreibgeschützte Audit-Skripte (`chmod 555`, Symlinks in `~/.local/bin/`):**
-   - `oc-mac-net-audit` — Read-Only macOS DNS/VPN/Routing/Firewall-Snapshot
-   - `oc-linux-net-audit` — Read-Only Linux-Server/Docker/Cron/Socket-Snapshot
-   - `oc-docker-audit` — Read-Only Docker-Compose-Sicherheits- und Hygiene-Prüfer
-   - `oc-injection-scan` — Read-Only Scanner für Trojan-Source-Unicode (`U+202E`/`U+200B`), Prompt-Injections, SVG-XSS, Secret-Symlinks und `package.json`/`Makefile`-Hooks
-3. **Read-Only-Trennung:** Alle Scouts und Reviewer haben `edit: * -> deny` direkt im Frontmatter.
-
----
-
-## Wissenschaftliche Grundlage (6 Papers)
-
-Dieses Setup setzt zentrale empirische Erkenntnisse aus sechs aktuellen Arbeiten zu Coding-Agents um (vollständige Analyse in [docs/RESEARCH_PAPERS.md](docs/RESEARCH_PAPERS.md)):
-
-1. **Evaluating AGENTS.md: Are Repository-Level Context Files Helpful for Coding Agents?** ([arXiv:2602.11988](https://arxiv.org/abs/2602.11988)) — Keine automatisch per `/init` generierten Projekt-Overviews; Kontextdateien ultrakurz halten und auf echte, nicht offensichtliche Invarianten beschränken.
-2. **On the Impact of AGENTS.md Files on the Efficiency of AI Coding Agents** ([arXiv:2601.20404](https://arxiv.org/abs/2601.20404)) — Gezielte, knappe Anweisungen reduzieren Token-Verbrauch und unnötige Irrwege.
-3. **From Registry to Repository: How AI Agent Skills Are Written, Adapted, and Maintained** ([arXiv:2607.00911](https://arxiv.org/abs/2607.00911)) — Skill-Hygiene: ungenutzte Skills ausmisten, scharfe `Use when … / Do NOT use for …`-Frontmatter-Trigger nutzen, `< 500` Zeilen pro `SKILL.md`, deterministische Skripte bündeln.
-4. **Harness Engineering for Agentic AI Coding Tools: An Exploratory Study** ([arXiv:2602.14690](https://arxiv.org/abs/2602.14690)) — Sicherheits- und Qualitäts-Invarianten gehören in harte Permission-Regeln und echte Verifikations-Skripte („Harness“), nicht nur in Prosa.
-5. **A Dataset of Agentic AI Coding Tool Configurations** ([arXiv:2605.08435](https://arxiv.org/abs/2605.08435)) — Strukturierte Trennung zwischen globaler `AGENTS.md`, rollenspezifischen Agenten und On-Demand-Skills statt monolithischer Riesendateien.
-6. **How Do Developers Maintain and Evolve Their Agents' Instructions? An Empirical Study** ([arXiv:2606.25257](https://arxiv.org/abs/2606.25257)) — Gegen die 6,1:1-Wachstumsfalle (Instruction Bloat & widersprüchliche Regeln): Regeln aktiv entschlacken und konsolidieren statt nur anzuhängen.
+1. **Hard tool permissions (`opencode.json`, `chmod 600`):** Blocks or gates destructive shell patterns, absolute-path tricks (`/bin/rm`, `/usr/bin/sudo`), interpreter bypasses (`python3 -c`, `perl`, `ruby`), wrapper bypasses (`opencode-snip`), and secret files (`.env*`, SSH/GPG keys, cloud configs, Keychains, `opencode.json`).
+2. **4 tamper-resistant read-only audit scripts (`chmod 555`, symlinked in `~/.local/bin/`):**
+   - `oc-mac-net-audit` — Read-only macOS DNS/VPN/routing/firewall snapshot
+   - `oc-linux-net-audit` — Read-only Linux server/Docker/cron/socket snapshot
+   - `oc-docker-audit` — Read-only Docker Compose security & hygiene auditor
+   - `oc-injection-scan` — Read-only scanner for Trojan-Source Unicode (`U+202E`/`U+200B`), prompt injections, SVG XSS, secret-targeting symlinks, and `package.json`/`Makefile` hooks
+3. **Read-only role separation:** All scouts and reviewers enforce `edit: * -> deny` directly in YAML frontmatter.
 
 ---
 
-## Haftungsausschluss & Sicherheitsgrenzen
+## Research Foundation (6 Papers)
 
-- **Kein „0 % Risiko“:** Sprachmodelle arbeiten probabilistisch. Harte Berechtigungsregeln senken das Risiko katastrophaler Fehler dramatisch, ersetzen aber weder **Git-Commits**, **regelmäßige 3-2-1-Backups** noch das eigene Mitlesen bei `ask`-Bestätigungen.
-- **Keine Rechtsberatung:** Der enthaltene Skill `web-security-dsgvo` prüft technische Aspekte (XSS, Header, Pre-Consent-Requests/CDNs, Cookies), ersetzt aber keine anwaltliche Prüfung von Impressum, Datenschutzerklärung oder AVVs.
-- **Lizenz:** MIT — siehe [LICENSE](LICENSE).
+This blueprint applies empirical findings from six 2026 research papers on coding agents (full breakdown in [docs/RESEARCH_PAPERS.md](docs/RESEARCH_PAPERS.md)):
+
+1. **Evaluating AGENTS.md: Are Repository-Level Context Files Helpful for Coding Agents?** ([arXiv:2602.11988](https://arxiv.org/abs/2602.11988)) — Avoid blind `/init` overview generation; keep context files ultra-concise and limited to non-obvious invariants.
+2. **On the Impact of AGENTS.md Files on the Efficiency of AI Coding Agents** ([arXiv:2601.20404](https://arxiv.org/abs/2601.20404)) — Targeted, compact instructions measurably reduce tokens and wasted turns.
+3. **From Registry to Repository: How AI Agent Skills Are Written, Adapted, and Maintained** ([arXiv:2607.00911](https://arxiv.org/abs/2607.00911)) — Prune unused skills, write sharp `Use when … / Do NOT use for …` frontmatter triggers, keep every `SKILL.md` under 500 lines, and bundle deterministic scripts.
+4. **Harness Engineering for Agentic AI Coding Tools: An Exploratory Study** ([arXiv:2602.14690](https://arxiv.org/abs/2602.14690)) — Enforce safety and verification through hard permission harnesses and real validators/tests, not prose alone.
+5. **A Dataset of Agentic AI Coding Tool Configurations** ([arXiv:2605.08435](https://arxiv.org/abs/2605.08435)) — Clean separation between global rules, specialized agents, reusable commands, and on-demand skills.
+6. **How Do Developers Maintain and Evolve Their Agents' Instructions? An Empirical Study** ([arXiv:2606.25257](https://arxiv.org/abs/2606.25257)) — Counter the 6.1:1 additive bloat trap by actively pruning contradictions instead of endlessly appending rules.
+
+---
+
+## Disclaimer & Security Boundaries
+
+- **There is no "0% risk":** LLMs are probabilistic. Hard permission rules dramatically lower the risk of catastrophic mistakes, but they never replace **Git commits**, **regular 3-2-1 backups**, or reading `ask` confirmation prompts before approving them.
+- **Not legal advice:** The bundled `web-security-dsgvo` skill audits technical web security and privacy properties (XSS, headers, pre-consent CDNs/cookies) and does not replace qualified legal counsel for GDPR/Imprint/DPA compliance.
+- **License:** MIT — see [LICENSE](LICENSE).

@@ -24,7 +24,7 @@ Never turn Lead into a solo typist reading 20+ files or writing 10+ files sequen
   4. Verify via real validators/builds/tests + Chrome DevTools (`kill $SERVER_PID`) + **1x** `reviewer-go`.
   5. **Empirical Triage:** Verify disputed reviewer claims before editing (reject false positives with proof), fix real bugs, re-verify.
 - **Media/PDF (strict ZDR):** Delegate images/videos to `explorer-go`; for PDFs extract text locally via `pdftotext`/Python or PNGs for `explorer-go`.
-- **Escalation:** Suggest `6 - Spezial Vision & Architektur (Kimi)` (`[ZDR]`) only for direct multimodal leadership or massive redesigns.
+- **Escalation:** Suggest `6 - Special Vision & Architecture (Kimi)` (`[ZDR]`) only for direct multimodal leadership or massive redesigns.
 
 ## Execution Discipline
 - Batch independent calls; briefs include `Goal`, `Owned Files`, `Exact Contracts`, `Required Real Checks`, `Return <= 25 lines`. On sandbox/local tasks add: `"HARD BOUNDARY: NO files/temp dirs outside <workdir>, NO sudo, NO ssh/scp to remote hosts!"`

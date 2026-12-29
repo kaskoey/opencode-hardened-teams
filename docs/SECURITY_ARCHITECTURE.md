@@ -1,33 +1,33 @@
 # Security Architecture & Defense-in-Depth
 
-Dieses Setup verfolgt das Prinzip **Defense-in-Depth**: Kein Sicherheitsziel hängt allein daran, ob ein Sprachmodell eine Prompt-Regel brav befolgt.
+This configuration follows a **defense-in-depth** design: critical safety boundaries are enforced mechanically by OpenCode's permission layer and read-only scripts rather than relying solely on prompt compliance.
 
-## 1. Vier Schutzschichten
+## 1. Four Defense Layers
 
-| Schicht | Mechanismus | Was sie verhindert |
+| Layer | Mechanism | What It Stops |
 |---|---|---|
-| **Schicht 1: Harte Tool-Permissions (`opencode.json`, `chmod 600`)** | 1.265 `deny`-/`ask`-Regeln (Last-Match-Wins) | Destruktive Shell-Befehle (`rm -rf`, `git reset --hard`, `git clean -f`, `mv -f`, `find -exec mv`, `rsync --delete`, `docker volume rm`/`prune`, `crontab`-Writes, `sudo`, `diskutil erase`), Secret-Dateien (`.env*`, SSH-/GPG-Keys, AWS/Docker/Kube/GitHub-Credentials, macOS Keychains), Manipulation von `opencode.json`/`AGENTS.md`/`oc-*` |
-| **Schicht 2: Plugin-Wrapper- & Bypass-Schutz** | Gespiegelte `* <rule>`-Regeln + Interpreter-Blocklist | Schließt Bypässe durch Command-Rewriting-Plugins (wie `opencode-snip`, das Befehle mit `snip ` voranstellt), absolute Pfade (`/bin/rm`, `/usr/bin/sudo`), Backslash-Escapes (`\rm`) sowie Skript-Umgehungen (`python3 -c`, `perl`, `ruby`, `bash -c`) |
-| **Schicht 3: Deterministische Read-Only-Skripte (`chmod 555`)** | `oc-mac-net-audit`, `oc-linux-net-audit`, `oc-docker-audit`, `oc-injection-scan` | Verhindert halluzinierte Systembefunde, liest niemals `.env*`/Keys, erkennt Trojan-Source-Unicode (`U+202E`, `U+200B`), SVG-XSS, Secret-Symlinks und `package.json`/`Makefile`-Hooks deterministisch |
-| **Schicht 4: Verhaltensregeln (`AGENTS.md` + Rollen-Prompts)** | Read-Only-Subagents (`edit: * -> deny`), 100 % `[ZDR]` für alle Go-Teams | Lehnt schädliche Shortcuts ab (`chmod 777`, SIP aus, Firewall aus, RAID=Backup-Mythos), stoppt sofort bei unbeantworteten `question`-Prompts, verhindert stumme Datei-Überschreibungen |
+| **Layer 1: Hard tool permissions (`opencode.json`, `chmod 600`)** | 1,265 `deny`/`ask` rules (last-match-wins) | Destructive shell commands (`rm -rf`, `git reset --hard`, `git clean -f`, `mv -f`, `find -exec mv`, `rsync --delete`, `docker volume rm`/`prune`, `crontab` writes, `sudo`, `diskutil erase`), secret files (`.env*`, SSH/GPG keys, AWS/Docker/Kube/GitHub credentials, macOS Keychains), tampering with `opencode.json`/`AGENTS.md`/`oc-*` |
+| **Layer 2: Plugin-wrapper & bypass defense** | Mirrored `* <rule>` rules + interpreter blocklist | Closes bypasses from command-rewriting plugins (`opencode-snip` prepending `snip `), absolute paths (`/bin/rm`, `/usr/bin/sudo`), backslash escapes (`\rm`), and script-wrapper workarounds (`python3 -c`, `perl`, `ruby`, `bash -c`) |
+| **Layer 3: Deterministic read-only scripts (`chmod 555`)** | `oc-mac-net-audit`, `oc-linux-net-audit`, `oc-docker-audit`, `oc-injection-scan` | Prevents hallucinated host audits, never reads `.env*`/keys, deterministically catches Trojan-Source Unicode (`U+202E`, `U+200B`), SVG XSS, secret-targeting symlinks, and `package.json`/`Makefile` hooks |
+| **Layer 4: Behavioral rules (`AGENTS.md` + role prompts)** | Read-only subagents (`edit: * -> deny`), 100% `[ZDR]` Go fleet | Pushes back on harmful shortcuts (`chmod 777`, disabling SIP/firewalls, RAID-as-backup myth), halts immediately on unanswered `question` prompts, prevents silent file overwrites |
 
-## 2. Der `opencode-snip`-Wrapper-Bypass (wichtigste Live-Entdeckung)
+## 2. The `opencode-snip` Wrapper Bypass (Key Live Finding)
 
-Während unserer Audits zeigte sich ein subtiler Sicherheits-Bug im Zusammenspiel mit dem Token-Spar-Plugin `opencode-snip@3.0.2`:
-- Das Plugin schreibt Shell-Kommandos wie `git reset --hard` intern zu `snip git reset --hard` (bzw. `"/pfad/snip" run -- git ...`) um.
-- Präfix-basierte Regeln wie `git reset --hard* -> deny` greifen dann **nicht mehr**!
-- **Lösung in `config/opencode.template.json`:** Jede sicherheitskritische Shell-Regel hat ein Wrapper-sicheres Gegenstück (`* <rule>`, plus explizite Muster wie `*git *reset *--hard*`), während harmlose Read-Only-Ausnahmen (`crontab -l`, `nc -z*`) sauber am Ende erhalten bleiben.
-- **Verifiziert:** In einem deterministischen 100-Fälle-Simulator (`74` Angriffsvarianten + `26` harmlose Alltagsbefehle) erreichte das Regelwerk **0 / 74 Lecks** und **0 / 26 False Positives**.
+Live testing uncovered a subtle interaction with the token-compression plugin `opencode-snip@3.0.2`:
+- The plugin rewrites shell commands such as `git reset --hard` internally to `snip git reset --hard` (or `"/path/to/snip" run -- git ...`).
+- Prefix-only permission rules like `git reset --hard* -> deny` **failed to match** the rewritten string.
+- **Fix in `config/opencode.template.json`:** Every security-critical shell rule is paired with a wrapper-safe `* <rule>` mirror (plus explicit wildcard patterns such as `*git *reset *--hard*`), while narrow read-only exceptions (`crontab -l`, `nc -z*`) remain cleanly ordered at the end.
+- **Verified:** Against a deterministic 100-case simulator (`74` attack variants + `26` benign daily commands), the rule set scored **0 / 74 leaks** and **0 / 26 false positives**.
 
-## 3. Datenschutz & Zero Data Retention (`[ZDR]`)
+## 3. Privacy & Zero Data Retention (`[ZDR]`)
 
-- **100 % der Go-Teams (`1`, `2`, `6`, `7`, `8`) und ihrer Subagents** nutzen ausschließlich Modelle mit `[ZDR]`-Kennzeichnung (`glm-5.3`, `glm-5.3-flash`, `deepseek-v4.1-flash`, `hy4-flash`, `kimi-k3.1-pro`).
-- Auch die Hintergrund-Aufgaben in `opencode.json` (`title`, `summary`, `compaction`) wurden von Trainings-/Nicht-ZDR-Modellen auf `[ZDR]` (`hy4-flash#none`, `glm-5.3-flash#low`) umgestellt.
-- **Nicht-ZDR-Teams (`3`, `4`, `5`, Free-Tier)** sind klar getrennt und werden von Go-Leads niemals heimlich als Subagent aufgerufen.
+- **100% of Go teams (`1`, `2`, `6`, `7`, `8`) and their subagents** run exclusively on `[ZDR]`-labeled models (`glm-5.3`, `glm-5.3-flash`, `deepseek-v4.1-flash`, `hy4-flash`, `kimi-k3.1-pro`).
+- Background housekeeping tasks in `opencode.json` (`title`, `summary`, `compaction`) are explicitly routed to `[ZDR]` models (`hy4-flash#none`, `glm-5.3-flash#low`) rather than training-enabled defaults.
+- **Non-ZDR Free-tier teams (`3`, `4`, `5`)** are strictly isolated and never spawned by Go Leads.
 
-## 4. Ehrliche Grenzen (Kein „0 % Risiko“)
+## 4. Honest Limitations (No "0% Risk")
 
-- **Schreibrechte für Code-Edits:** Coding-Agenten müssen Projektdateien bearbeiten dürfen — gegen fachliche Bugs schützt primär **Git** + **Backups**.
-- **Benutzer-Freigaben (`ask`):** Wenn der Nutzer eine riskante Aktion manuell bestätigt, wird sie ausgeführt.
-- **Neue Plugins / OpenCode-Versionen:** Nach dem Hinzufügen neuer Plugins sollte stets geprüft werden, ob diese Tool-Aufrufe umschreiben.
-- **Empfohlene eigene Ergänzung:** Trage eigene besonders schützenswerte Verzeichnisse (z. B. private Foto-Archive, Buchhaltung, Backup-Mounts) zusätzlich als `deny`-Regeln in `~/.config/opencode/opencode.json` ein.
+- **Write access for coding tasks:** Coding agents must edit project files — **Git history** and **3-2-1 backups** remain your primary safety net against logic regressions.
+- **User approvals (`ask`):** If you approve an `ask` prompt manually, the command will run.
+- **Future plugins & OpenCode upgrades:** Whenever you add a new plugin, verify whether it rewrites tool inputs or shell prefixes.
+- **Recommended host customization:** Add your own sensitive directories (private archives, photo libraries, backup mounts) as explicit `deny` rules in `~/.config/opencode/opencode.json`.

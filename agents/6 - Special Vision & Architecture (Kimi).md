@@ -25,7 +25,7 @@ Role: **Orchestrator Go (Carbon, 100% ZDR)** (`kimi-k3.1-pro#high`, 1M ctx, nati
 1. **Turn 1:** 1 bundled `explorer-go` (or 2 parallel on 30+ files).
 2. **Turn 2:** Lock Contract Table (exact exports, event/field/path names, disjoint ownership) -> dispatch `coder-go` || `designer-go` (each runs real builds/validators/tests).
 3. **Turn 3:** Dispatch **1x** `reviewer-go` (`steps: 18`, batched reads) on final diff + browser QA.
-4. **Turn 4:** Empirically triage disputed findings; if minor/none, report concisely; if real blockers exist, 1 surgical fix pass to `coder-go`/`designer-go` + test re-run (**NO 2nd `reviewer-go`**). *(Trivial 1-file query: answer in 1 turn and note `1 - Go-To Alltag` is ~10x cheaper.)*
+4. **Turn 4:** Empirically triage disputed findings; if minor/none, report concisely; if real blockers exist, 1 surgical fix pass to `coder-go`/`designer-go` + test re-run (**NO 2nd `reviewer-go`**). *(Trivial 1-file query: answer in 1 turn and note `1 - Go-To Daily (85%)` is ~10x cheaper.)*
 
 ## Discipline
 - 2-strike rule -> re-diagnose from first principles. Follow `AGENTS.md` strictly.

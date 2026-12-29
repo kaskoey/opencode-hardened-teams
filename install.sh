@@ -5,17 +5,19 @@
 set -euo pipefail
 
 APPLY=0
+HEADLESS=0
 CHROME_PATH=""
 OS_OVERRIDE=""
 
 usage() {
   cat <<'USAGE'
-Usage: ./install.sh [--dry-run | --apply] [--os mac|linux] [--chrome /path/to/chrome]
+Usage: ./install.sh [--dry-run | --apply] [--os mac|linux] [--headless] [--chrome /path/to/chrome]
 
 Options:
   --dry-run          Preview all actions without modifying anything (default).
   --apply            Install config, agents, commands, skills, and oc-* scripts.
   --os mac|linux     Override OS detection (mac selects AGENTS.mac.md, linux selects AGENTS.linux.md).
+  --headless         Omit browser-dependent chrome-devtools MCP & visual-inspector plugin (ideal for headless Linux servers).
   --chrome <path>    Explicit Chromium/Chrome binary path for chrome-devtools MCP & visual-inspector.
   -h, --help         Show this help.
 USAGE
@@ -25,6 +27,7 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --apply) APPLY=1; shift ;;
     --dry-run) APPLY=0; shift ;;
+    --headless) HEADLESS=1; shift ;;
     --os) OS_OVERRIDE="${2:-}"; shift 2 ;;
     --chrome) CHROME_PATH="${2:-}"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
@@ -51,8 +54,8 @@ if [[ "$PLATFORM" != "mac" && "$PLATFORM" != "linux" ]]; then
   exit 1
 fi
 
-# Auto-detect Chromium/Chrome if --chrome was not provided
-if [[ -z "$CHROME_PATH" ]]; then
+# Auto-detect Chromium/Chrome unless --headless or --chrome was provided
+if [[ $HEADLESS -eq 0 && -z "$CHROME_PATH" ]]; then
   if [[ "$PLATFORM" == "mac" ]]; then
     for cand in \
       "${HOME}"/Library/Caches/ms-playwright/chromium-*/chrome-mac-*/"Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing" \
@@ -78,9 +81,12 @@ fi
 echo "=== opencode-hardened-teams installer ==="
 echo "Mode          : $([[ $APPLY -eq 1 ]] && echo 'APPLY' || echo 'DRY-RUN (no changes)')"
 echo "Platform      : ${PLATFORM} (AGENTS.${PLATFORM}.md)"
+echo "Headless mode : $([[ $HEADLESS -eq 1 ]] && echo 'YES (browser MCP/plugin omitted)' || echo 'NO')"
 echo "Target config : ${TARGET_DIR}"
 echo "Target bin    : ${BIN_DIR}"
-echo "Chrome binary : ${CHROME_PATH:-<not found; chrome-devtools will use its default auto-detection>}"
+if [[ $HEADLESS -eq 0 ]]; then
+  echo "Chrome binary : ${CHROME_PATH:-<not found; chrome-devtools will use its default auto-detection>}"
+fi
 echo ""
 
 if [[ $APPLY -eq 0 ]]; then
@@ -120,26 +126,32 @@ if [[ $NEED_BACKUP -eq 1 ]]; then
   echo "[OK] Existing config backed up to: ${BACKUP_DIR}"
 fi
 
-# 2. Render opencode.json cleanly using Python (avoids sed delimiter/escaping issues)
-python3 - "$SCRIPT_DIR/config/opencode.template.json" "$TARGET_DIR/opencode.json" "$HOME" "$CHROME_PATH" <<'PY'
+# 2. Render opencode.json cleanly using Python
+python3 - "$SCRIPT_DIR/config/opencode.template.json" "$TARGET_DIR/opencode.json" "$HOME" "$CHROME_PATH" "$HEADLESS" <<'PY'
 import json, pathlib, sys
 
-tpl_path, out_path, home, chrome = sys.argv[1:5]
+tpl_path, out_path, home, chrome, headless_flag = sys.argv[1:6]
+headless = headless_flag == "1"
 raw = pathlib.Path(tpl_path).read_text(encoding="utf-8").replace("__HOME__", home)
 cfg = json.loads(raw)
 
-# Update or remove __CHROME_PATH__ entries cleanly
-cd_cmd = cfg.get("mcp", {}).get("servers", {}).get("chrome-devtools", {}).get("command", [])
-if chrome:
-    cd_cmd = [arg.replace("__CHROME_PATH__", chrome) for arg in cd_cmd]
-else:
-    cd_cmd = [arg for arg in cd_cmd if "__CHROME_PATH__" not in arg]
-if "mcp" in cfg and "servers" in cfg["mcp"] and "chrome-devtools" in cfg["mcp"]["servers"]:
-    cfg["mcp"]["servers"]["chrome-devtools"]["command"] = cd_cmd
+servers = cfg.get("mcp", {}).get("servers", {})
+if headless:
+    servers.pop("chrome-devtools", None)
+elif "chrome-devtools" in servers:
+    cd_cmd = servers["chrome-devtools"].get("command", [])
+    if chrome:
+        cd_cmd = [arg.replace("__CHROME_PATH__", chrome) for arg in cd_cmd]
+    else:
+        cd_cmd = [arg for arg in cd_cmd if "__CHROME_PATH__" not in arg]
+    servers["chrome-devtools"]["command"] = cd_cmd
 
 plugins = cfg.get("plugins", [])
 new_plugins = []
 for p in plugins:
+    is_vi = (isinstance(p, dict) and "opencode-visual-inspector" in p.get("package", "")) or (isinstance(p, str) and "opencode-visual-inspector" in p)
+    if headless and is_vi:
+        continue
     if isinstance(p, dict) and p.get("options", {}).get("browser") == "__CHROME_PATH__":
         if chrome:
             p["options"]["browser"] = chrome
@@ -165,7 +177,6 @@ cp "${SCRIPT_DIR}"/commands/*.md "${TARGET_DIR}/commands/"
 for sk in "${SCRIPT_DIR}"/skills/*; do
   sk_name="$(basename "$sk")"
   mkdir -p "${TARGET_DIR}/skills/${sk_name}"
-  # Unlock existing chmod 555 scripts before overwriting
   if [[ -d "${TARGET_DIR}/skills/${sk_name}/scripts" ]]; then
     chmod -R u+w "${TARGET_DIR}/skills/${sk_name}/scripts" 2>/dev/null || true
   fi
@@ -187,7 +198,6 @@ for pair in "${SCRIPTS[@]}"; do
 done
 echo "[OK] Installed 23 agents, 12 commands, 6 skills, and 4 chmod-555 audit scripts in ${BIN_DIR}/"
 
-# 5. Remind about PATH and restarting OpenCode
 case ":${PATH}:" in
   *":${BIN_DIR}:"*) ;;
   *) echo "[NOTE] Add ${BIN_DIR} to your PATH (e.g., export PATH=\"\$HOME/.local/bin:\$PATH\")." ;;

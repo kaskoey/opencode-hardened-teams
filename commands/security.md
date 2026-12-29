@@ -1,5 +1,5 @@
 ---
-description: "Web/code security & DSGVO audit (loads web-security-dsgvo skill + Chrome DevTools live check)."
+description: "Web/code security & GDPR audit (loads web-security-dsgvo skill + Chrome DevTools live check)."
 ---
 
 Load and execute skill `web-security-dsgvo` on current project. Target URL/focus: $ARGUMENTS

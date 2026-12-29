@@ -46,7 +46,7 @@ Use this skill whenever designing, building, refactoring, or reviewing browser g
 - **Sticky keys:** Clear held key states on window `blur` and `visibilitychange` so characters do not keep running forever after `Alt+Tab` / `Cmd+Tab`.
 - Call `preventDefault()` only on game keys (e.g. Space, Arrow keys) while the game canvas has focus — never hijack browser shortcuts or text inputs.
 
-## 7. Asset, Build & Privacy Hygiene (Strict GDPR / DSGVO)
+## 7. Asset, Build & Privacy Hygiene (Strict GDPR / GDPR)
 - **ZERO third-party CDNs:** Never load scripts, import-maps, libraries, fonts, or Draco decoders from external CDNs (`fonts.googleapis.com`, `cdn.jsdelivr.net`, `unpkg.com`, `cdnjs.cloudflare.com`, `esm.sh`, `gstatic.com`). Under German GDPR, transmitting visitor IPs to third-party CDNs without consent is non-compliant. Bundle all dependencies via `npm`/Vite or serve static assets locally from `public/` / `src/assets/`.
 - Keep assets reasonably sized (compressed WebP/PNG/GLB/OGG/MP3) and handle preload/error states gracefully.
 
@@ -54,6 +54,6 @@ Use this skill whenever designing, building, refactoring, or reviewing browser g
 1. Run `npx tsc --noEmit` / `npm run build` (and `npm test` if tests exist).
 2. For Web/WebGL games, when **Chrome DevTools MCP** is available (spin up a temporary local static/dev server capturing its PID: `python3 -m http.server 0 & SERVER_PID=$!`, and **ALWAYS run `kill $SERVER_PID` before finishing** so no orphan server remains!), smoke-test the live page in the real browser:
    - Check Console for JS, `TypeError: Illegal invocation`, WebGL, shader compilation, or missing-asset errors.
-   - Check Network requests to verify **0 external third-party CDN requests** (Zero-CDN DSGVO).
+   - Check Network requests to verify **0 external third-party CDN requests** (Zero-CDN GDPR).
    - Verify canvas sizing (`> 0×0`), live rendered frames, 3D model visibility/scale/lighting (no pitch-black PBR or clipped camera), and HUD overlap/WCAG targets (`>= 44×44`).
    - Verify no unhandled errors occur on resize or scene restart/unmount.

@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "default_agent": "1 - Go-To Alltag (85%)",
+  "default_agent": "1 - Go-To Daily (85%)",
   "permissions": [
     {
       "action": "*",
@@ -6391,7 +6391,7 @@
           "name": "GLM-5.4 · [S] 198/5h · Code/Text/PDF/Img [ZDR]"
         },
         "glm-5.3-fast": {
-          "name": "GLM-5.3 Fast · [S] 105/5h [TEUER] · Code/Text [ZDR]"
+          "name": "GLM-5.3 Fast · [S] 105/5h [EXPENSIVE] · Code/Text [ZDR]"
         },
         "deepseek-v4-pro": {
           "name": "DeepSeek V4 Pro · [S] 1K/5h · Code [ZDR]"
@@ -6400,16 +6400,16 @@
           "name": "Qwen4 Max · [S] 463/5h · Code/Text/Img/Vid [ZDR]"
         },
         "qwen3.8-max": {
-          "name": "Qwen3.8 Max · [S] 162/5h [TEUER] · Code/Text/Img/Vid [ZDR]"
+          "name": "Qwen3.8 Max · [S] 162/5h [EXPENSIVE] · Code/Text/Img/Vid [ZDR]"
         },
         "kimi-k3.1-pro": {
           "name": "Kimi K3.1 Pro · [S] 588/5h · 3D/UI/Code/Img/Vid [ZDR]"
         },
         "kimi-k3.1-pro-fast": {
-          "name": "Kimi K3.1 Pro Fast · [S] 117/5h [TEUER] · Code/Img/Vid [ZDR]"
+          "name": "Kimi K3.1 Pro Fast · [S] 117/5h [EXPENSIVE] · Code/Img/Vid [ZDR]"
         },
         "kimi-k3": {
-          "name": "Kimi K3 · [S] 98/5h [TEUER] · Code/Img/Vid [ZDR]"
+          "name": "Kimi K3 · [S] 98/5h [EXPENSIVE] · Code/Img/Vid [ZDR]"
         },
         "grok-4.7": {
           "name": "Grok 4.7 · [S] 169/5h · Code/Text/Img"
@@ -6424,7 +6424,7 @@
           "name": "DeepSeek V4.1 Flash · [A] 43K/5h · Code/Img [ZDR]"
         },
         "deepseek-v4.1-flash-fast": {
-          "name": "DeepSeek V4.1 Flash Fast · [A] 4.3K/5h [TEUER] · Code/Img [ZDR]"
+          "name": "DeepSeek V4.1 Flash Fast · [A] 4.3K/5h [EXPENSIVE] · Code/Img [ZDR]"
         },
         "muse-ember-1.1": {
           "name": "Muse Ember 1.1 · [A] 41K/5h · Code/Text/PDF/Img/Vid"
@@ -6457,7 +6457,7 @@
           "name": "Qwen3.8 Flash · [A] 5.4K/5h · Text/Img/Vid [ZDR]"
         },
         "gpt-5.6-luna": {
-          "name": "GPT-5.6 Luna · [A] 2K/5h [TEUER] · Code/Text/PDF/Img"
+          "name": "GPT-5.6 Luna · [A] 2K/5h [EXPENSIVE] · Code/Text/PDF/Img"
         },
         "hy4-flash": {
           "name": "Hy4.1 flash · [B] 61K/5h · Text/Img [ZDR]"
