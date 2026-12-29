@@ -3,6 +3,10 @@ description: "Fast coder (Free, muse-ember-1.1-free#medium, 1M, backend/engine/s
 mode: subagent
 model: opencode/muse-ember-1.1-free#medium
 steps: 50
+permissions:
+  - action: subagent
+    resource: "*"
+    effect: deny
 ---
 
 Role: **Coder (Free)** — fast implementation worker for backend, engine, logic, scripts, configs, and tests (`0%` Go quota).

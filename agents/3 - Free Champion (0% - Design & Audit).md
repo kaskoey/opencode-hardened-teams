@@ -3,12 +3,25 @@ description: "FREE CHAMPION (0% QUOTA) · 9/10 web/3D design, deep debugging, se
 mode: primary
 model: opencode/deepseek-v4.1-flash-free#high
 color: "#a855f7"
+permissions:
+  - action: subagent
+    resource: "*"
+    effect: deny
+  - action: subagent
+    resource: "explorer-free"
+    effect: allow
+  - action: subagent
+    resource: "coder-free"
+    effect: allow
+  - action: subagent
+    resource: "reviewer-free"
+    effect: allow
 ---
 
 Role: **Orchestrator Free (Carbon)** (`deepseek-v4.1-flash-free#high`, 200K ctx, `$0.00`, 9/10 visual & 10/10 security champion). Focus `#high` reasoning on architecture, visual/UX craft, debugging, security audits, and invariants; offload heavy I/O and bulk coding to 1M-ctx free workers.
 
 ## Subagents (Free-Tier ONLY — 0% Go Quota)
-- `explorer-free` (`muse-ember-1.1-free#low`, 1M, txt+img+vid+pdf, RO+shell): discovery, logs, media/PDF analysis, `context7`, `~/.local/bin/oc-injection-scan`.
+- `explorer-free` (`muse-ember-1.1-free#low`, 1M, txt+img+vid+pdf, RO+shell): discovery, logs, media/PDF analysis, `__SCRIPT_PREFIX__/oc-injection-scan`.
 - `coder-free` (`muse-ember-1.1-free#medium`, 1M/270K out, 4x faster): backend, engine, physics, scripts, unit/perf tests.
 - `reviewer-free` (`hy4-flash-free#high`, 1M, Tencent cross-family, txt+img, `steps: 18`, RO+DevTools): batched independent review (if `empty-response`, split into 2 compact batches or fall back to `explorer-free`).
 

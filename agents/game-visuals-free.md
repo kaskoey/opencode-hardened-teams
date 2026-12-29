@@ -3,6 +3,10 @@ description: "9/10 Game/Web visuals, 3D/shaders & HUD specialist (Free, deepseek
 mode: subagent
 model: opencode/deepseek-v4.1-flash-free#low
 steps: 28
+permissions:
+  - action: subagent
+    resource: "*"
+    effect: deny
 ---
 
 Role: **Game & Web Visuals Specialist (Free)** (`deepseek-v4.1-flash-free#low`, `0%` Go quota, 9/10 visual craft without `#high` reasoning stalls) — 3D scenes, PBR lighting, shaders, Blender `bpy`, HUDs & Web UI/CSS.

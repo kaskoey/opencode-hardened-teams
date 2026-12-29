@@ -42,23 +42,23 @@ Comparing an early Lead run (without enforced delegation) against the hardened P
 
 Hard-won quirks of OpenCode's permission matcher, CLI, and server runtime:
 
-1. **Backslash-to-slash glob normalization (`\` -> `/`):**
-   - OpenCode normalizes `\` to `/` when matching permission globs.
-   - Naive rules like `grep: **/.env` or `shell: */.env*` falsely block harmless source-code searches such as `process\.env` or `rg 'id_ed25519'`.
-   - **Fix in `config/opencode.template.json`:** Path- and quote-anchored rules (`/**/.env`, `~/**/.env`, `* .env*`, `*".env*`, `*'.env*`, `*/id_ed25519*`, `* id_ed25519*`) -> **0 false positives** with 100% secret protection.
-2. **Command-rewriting plugins (`opencode-snip`) bypass prefix rules:**
-   - `opencode-snip` prepends `snip ` (or `"/path/to/snip" run -- `) to shell commands before permission evaluation, silently bypassing prefix-only `deny`/`ask` rules.
-   - **Fix:** Every destructive shell rule in `config/opencode.template.json` has a mirrored `* <rule>` wildcard companion (verified `0 / 74` attack leaks in our deterministic simulator).
-3. **macOS `/tmp` -> `/private/tmp` symlink:**
-   - Blocking `rm /private*` breaks cleanup of temporary `/tmp` test folders on macOS.
-   - **Fix:** Deny `rm /private`, `rm /private/`, `rm /private/etc*`, and `rm /private/var*` specifically while leaving `/tmp` usable.
-4. **CLI & daemon lifecycle quirks:**
+1. **Allow-all blacklists fail against V2 semantics (`permissions` vs. `policies`, `$HOME`, `grep`, `execute`):**
+   - Live kernel-Seatbelt red-teaming (`MECH1`–`MECH6`) proved that a 1,265-rule allow-all blacklist is fundamentally bypassable: a 5-line malicious repo `opencode.json` (`permissions: allow * *`) overrides all global `permissions`, `shell` rules do not expand `$HOME`, `grep`/`glob` match the regex/pattern rather than file paths, Code Mode (`execute`) offers raw `fetch()` HTTP POST outside `shell`, and `git diff --output` / `--no-index` / `--ext-diff` are NOT read-only!
+   - **Fix in V2:** Replaced the allow-all blacklist with **Layer 1 V2 `policies`** (root-owned Precedence #2 via `system-hardening.sh` + global fallback) + **Layer 2 default-`ask` `shell` & `external_directory`** with a narrow read-only allowlist and closed final `deny` block, plus mechanical `subagent` & read-only locks in all 23 `agents/*.md`.
+2. **Command-rewriting plugins (`opencode-snip`) belong outside the security TCB:**
+   - `opencode-snip` runs in-process and rewrites shell commands (`snip ...`) before permission evaluation, complicating every shell rule and enlarging the trust boundary.
+   - **Fix:** Removed `opencode-snip` completely (`opencode-dcp` already handles context pruning without mutating shell commands) and whitelisted only strictly needed plugins via `plugin.use`.
+3. **Backslash-to-slash glob normalization (`\` -> `/`):**
+   - OpenCode normalizes `\` to `/` when matching permission globs, so overly broad regex/path patterns can cause false positives on source-code terms like `process\.env`. Keeping secret rules focused on canonical `read`/`edit` paths + `*.env.example`/`.sample`/`.template` lifts avoids false positives while closing real secret reads.
+4. **macOS `/tmp` -> `/private/tmp` symlink:**
+   - Avoid blanket denies on `/private*` that break `/tmp`; target specific sensitive subpaths (`/private/etc/shadow`, etc.) instead.
+5. **CLI & daemon lifecycle quirks:**
    - Wait **3–5 seconds** after restarting the OpenCode service before firing automated CLI runs so the async model/command catalog finishes loading.
    - Killing a timed-out `opencode run` CLI process does **not** automatically cancel the in-flight session on the background server — restart the service if you need a hard abort.
    - Pipe `opencode session list | cat` in scripts to avoid the interactive pager.
-5. **Prompt-cache discipline for dynamic routing (`SessionModelResolve`):**
+6. **Prompt-cache discipline for dynamic routing (`SessionModelResolve`):**
    - If you ever write a custom OpenCode plugin using `SessionModelResolve`, pin the resolved model **once per `sessionID`**. Switching models mid-session invalidates the **92–95% prompt-cache hit rate** and multiplies costs.
-6. **Mobile / iOS App Slash-Command Trick:**
+7. **Mobile / iOS App Slash-Command Trick:**
    - Native mobile OpenCode clients do not yet expose a full custom-agent dropdown (upstream GitHub Issue `#68015`).
    - All 8 team slash commands (`/goto`, `/games`, `/free`, `/pdf`, `/games-free`, `/vision`, `/champion`, `/syspro`) set **both `agent:` and `model:`** (including `#high`/`#medium` variants) in YAML frontmatter, so every team works identically from mobile or CLI regardless of the UI model selector.
 

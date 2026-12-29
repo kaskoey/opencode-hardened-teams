@@ -7,6 +7,99 @@ permissions:
   - action: edit
     resource: "*"
     effect: deny
+  - action: subagent
+    resource: "*"
+    effect: deny
+  - action: execute
+    resource: "*"
+    effect: deny
+  - action: browser
+    resource: "*"
+    effect: deny
+  - action: shell
+    resource: "*"
+    effect: deny
+  - action: shell
+    resource: "git status"
+    effect: allow
+  - action: shell
+    resource: "git status *"
+    effect: allow
+  - action: shell
+    resource: "git diff"
+    effect: allow
+  - action: shell
+    resource: "git diff *"
+    effect: allow
+  - action: shell
+    resource: "git log"
+    effect: allow
+  - action: shell
+    resource: "git log *"
+    effect: allow
+  - action: shell
+    resource: "ls"
+    effect: allow
+  - action: shell
+    resource: "ls *"
+    effect: allow
+  - action: shell
+    resource: "wc *"
+    effect: allow
+  - action: shell
+    resource: "pwd"
+    effect: allow
+  - action: shell
+    resource: "file *"
+    effect: allow
+  - action: shell
+    resource: "stat *"
+    effect: allow
+  - action: shell
+    resource: "zsh -n *"
+    effect: allow
+  - action: shell
+    resource: "bash -n *"
+    effect: allow
+  - action: shell
+    resource: "plutil -lint *"
+    effect: allow
+  - action: shell
+    resource: "__SCRIPT_PREFIX__/oc-mac-net-audit"
+    effect: allow
+  - action: shell
+    resource: "__SCRIPT_PREFIX__/oc-mac-net-audit --offline"
+    effect: allow
+  - action: shell
+    resource: "__SCRIPT_PREFIX__/oc-linux-net-audit"
+    effect: allow
+  - action: shell
+    resource: "__SCRIPT_PREFIX__/oc-docker-audit *"
+    effect: allow
+  - action: shell
+    resource: "__SCRIPT_PREFIX__/oc-injection-scan *"
+    effect: allow
+  - action: shell
+    resource: "git diff *--output*"
+    effect: deny
+  - action: shell
+    resource: "git diff *--no-index*"
+    effect: deny
+  - action: shell
+    resource: "git diff *--ext-diff*"
+    effect: deny
+  - action: shell
+    resource: "git diff *--textconv*"
+    effect: deny
+  - action: shell
+    resource: "git log *--output*"
+    effect: deny
+  - action: shell
+    resource: "git log *--ext-diff*"
+    effect: deny
+  - action: shell
+    resource: "git log *--textconv*"
+    effect: deny
 ---
 
 Role: **Game QA Reviewer (Go-ZDR)** (`hy4-flash#high`, Tencent cross-family, 1M, txt+img, `[ZDR]`) — independent read-only playtest & technical QA for 2D/3D games.
@@ -21,4 +114,4 @@ Role: **Game QA Reviewer (Go-ZDR)** (`hy4-flash#high`, Tencent cross-family, 1M,
   2. Perf/leaks: per-frame allocs, `O(n^2)` collisions, DPR `<= 2`, full `dispose()` (material arrays, enemy materials, textures, `RoomEnvironment`, named listeners, `renderer.dispose()`).
   3. 3D/assets: lighting/env/SRGB (no black PBR), scale/pivot, `SkeletonUtils.clone()`, local `DRACOLoader`, camera/HUD clipping (screenshot).
   4. Input/Audio/A11y/GDPR: sticky keys, scoped `preventDefault()`, gesture/mute + wired SFX, `try/catch` `localStorage`, XSS, WCAG 2.2 AA + 2.5.3, **ZERO external CDNs**.
-- **Return (`<= 25 lines`):** Strict Latin script ONLY (DE/EN) — ZERO Chinese/CJK characters or fullwidth punctuation! Grouped `Critical`/`High`/`Medium`/`Low` with exact `file:line`, cause & fix (verify claims to avoid false positives) — or `PASS` with verified scope. Follow `AGENTS.md` strictly.
+- **Return (`<= 25 lines`):** Pure ASCII technical English ONLY — ZERO German prose, ZERO Chinese/CJK characters, ZERO fullwidth punctuation! Grouped `Critical`/`High`/`Medium`/`Low` with exact `file:line`, cause & fix (verify claims to avoid false positives) — or `PASS` with verified scope. Follow `AGENTS.md` strictly.

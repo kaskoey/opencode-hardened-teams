@@ -1,6 +1,6 @@
 ---
 name: macos-swift-apps
-description: "Native macOS SwiftPM, AppKit, SwiftUI, menu-bar apps, plugins, ImageIO/AVFoundation, subprocesses, and ad-hoc codesigning. Use when building, debugging, packaging, or auditing native macOS Swift packages/apps/plugins (e.g., OmniFile/DynamicLake, TippBuddy/SchreibBuddy). Do NOT use for web/React/TS, Python, Docker, or Linux tasks."
+description: "Native macOS SwiftPM, AppKit, SwiftUI, menu-bar apps, plugins, ImageIO/AVFoundation, subprocesses, and ad-hoc codesigning. Use when building, debugging, packaging, or auditing native macOS Swift packages/apps/plugins. Do NOT use for web/React/TS, Python, Docker, or Linux tasks."
 ---
 
 # Native macOS SwiftPM, AppKit & SwiftUI Apps
@@ -12,7 +12,7 @@ description: "Native macOS SwiftPM, AppKit, SwiftUI, menu-bar apps, plugins, Ima
 ## 2. AppKit, SwiftUI & Concurrency Traps
 - **`@MainActor` UI discipline:** All AppKit (`NSWindow`, `NSPanel`, `NSStatusItem`, `NSOpenPanel`, `NSPasteboard`) and `@Published`/`@Observable` state mutations MUST execute on `@MainActor`. Never block the main actor with image/PDF/media I/O or `Process.waitUntilExit()`.
 - **Retain & leak hygiene:** Keep a strong reference to `NSStatusItem` (local var -> icon disappears immediately). Always remove `NSEvent.addGlobalMonitorForEvents` / `addLocalMonitorForEvents` monitors, `NotificationCenter` block observers, and `Timer`s on teardown; capture `[weak self]` in closures.
-- **Zero-dependency & bundle resource paths:** In SwiftPM executables packaged into `.app` or `.dynamiclakeplugin` bundles, check `Bundle.main` vs `Bundle.module` paths carefully (moving a binary into `Contents/MacOS/` changes relative bundle lookup).
+- **Zero-dependency & bundle resource paths:** In SwiftPM executables packaged into `.app` or custom plugin bundles, check `Bundle.main` vs `Bundle.module` paths carefully (moving a binary into `Contents/MacOS/` changes relative bundle lookup).
 
 ## 3. Privacy, ImageIO & Subprocess Safety
 - **ImageIO `kCFNull` corrupt-file trap:** NEVER pass metadata dictionaries containing `kCFNull` values to `CGImageDestinationAddImageFromSource` / `CGImageDestinationAddImage` without verifying non-corrupt output — on macOS, passing `kCFNull` incorrectly can silently write broken 20-byte image files. Always strip/re-encode cleanly and verify output byte size & re-read metadata fail-closed.

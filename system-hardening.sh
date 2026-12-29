@@ -1,0 +1,161 @@
+#!/usr/bin/env bash
+# Optional root-level OS hardening for opencode-hardened-teams (macOS & Linux).
+# Installs:
+#   1. Un-overridable V2 `policies` at Precedence #2 (beats global, project opencode.json,
+#      .opencode/opencode.json, and saved "Allow always" approvals):
+#        macOS: /Library/Application Support/opencode/opencode.json  (root:wheel 644)
+#        Linux: /etc/opencode/opencode.json                          (root:root  644)
+#   2. Root-owned immutable read-only audit scripts (eliminates user-UID TOCTOU):
+#        /usr/local/sbin/oc-mac-net-audit     (root 755)
+#        /usr/local/sbin/oc-linux-net-audit   (root 755)
+#        /usr/local/sbin/oc-docker-audit      (root 755)
+#        /usr/local/sbin/oc-injection-scan    (root 755)
+#
+# Defaults to --dry-run (safe preview, zero changes).
+# Usage:
+#   ./system-hardening.sh --dry-run [--headless] [--os mac|linux]
+#   sudo ./system-hardening.sh --apply [--headless] [--os mac|linux]
+#   sudo ./system-hardening.sh --uninstall [--os mac|linux]
+set -euo pipefail
+umask 022
+
+MODE="dry-run"
+HEADLESS=0
+OS_OVERRIDE=""
+
+usage() {
+  cat <<'USAGE'
+Usage: ./system-hardening.sh [--dry-run | --apply | --uninstall] [--headless] [--os mac|linux]
+
+Options:
+  --dry-run        Preview planned actions without modifying anything (default).
+  --apply          Install root-owned V2 system policies & /usr/local/sbin/oc-* scripts (requires sudo/root).
+  --uninstall      Remove installed system policies and /usr/local/sbin/oc-* scripts (requires sudo/root).
+  --headless       Use headless policy variant (omits visual-inspector plugin & chrome-devtools MCP).
+  --os mac|linux   Override platform detection.
+  -h, --help       Show this help.
+USAGE
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --dry-run) MODE="dry-run"; shift ;;
+    --apply) MODE="apply"; shift ;;
+    --uninstall) MODE="uninstall"; shift ;;
+    --headless) HEADLESS=1; shift ;;
+    --os) OS_OVERRIDE="${2:-}"; shift 2 ;;
+    -h|--help) usage; exit 0 ;;
+    *) echo "Unknown argument: $1" >&2; usage; exit 1 ;;
+  esac
+done
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+if [[ -n "$OS_OVERRIDE" ]]; then
+  PLATFORM="$OS_OVERRIDE"
+else
+  case "$(uname -s)" in
+    Darwin) PLATFORM="mac" ;;
+    Linux)  PLATFORM="linux" ;;
+    *) echo "Unsupported OS: $(uname -s)" >&2; exit 1 ;;
+  esac
+fi
+
+if [[ "$PLATFORM" == "mac" ]]; then
+  POLICY_DIR="/Library/Application Support/opencode"
+  ROOT_GROUP="wheel"
+  POLICY_SRC="${SCRIPT_DIR}/config/system-policies.mac.json"
+  [[ $HEADLESS -eq 1 ]] && POLICY_SRC="${SCRIPT_DIR}/config/system-policies.linux.json"
+elif [[ "$PLATFORM" == "linux" ]]; then
+  POLICY_DIR="/etc/opencode"
+  ROOT_GROUP="root"
+  POLICY_SRC="${SCRIPT_DIR}/config/system-policies.linux.json"
+else
+  echo "Invalid --os: $PLATFORM (expected mac or linux)" >&2
+  exit 1
+fi
+
+POLICY_DST="${POLICY_DIR}/opencode.json"
+SBIN_DIR="/usr/local/sbin"
+
+SCRIPTS=(
+  "oc-mac-net-audit:${SCRIPT_DIR}/skills/macos-linux-sysadmin/scripts/mac_net_audit.sh"
+  "oc-linux-net-audit:${SCRIPT_DIR}/skills/macos-linux-sysadmin/scripts/linux_net_audit.sh"
+  "oc-docker-audit:${SCRIPT_DIR}/skills/docker-compose-ops/scripts/docker_audit.py"
+  "oc-injection-scan:${SCRIPT_DIR}/skills/prompt-injection-guard/scripts/scan.py"
+)
+
+echo "=== opencode-hardened-teams system hardening ==="
+echo "Mode       : ${MODE}"
+echo "Platform   : ${PLATFORM}"
+echo "Policy dst : ${POLICY_DST} (root:${ROOT_GROUP} 644)"
+echo "Scripts dst: ${SBIN_DIR}/oc-* (root:${ROOT_GROUP} 755)"
+echo ""
+
+if [[ "$MODE" == "dry-run" ]]; then
+  echo "Planned actions (re-run with 'sudo ./system-hardening.sh --apply' to execute):"
+  echo "  1. Validate JSON syntax of ${POLICY_SRC} and syntax of all 4 audit scripts."
+  echo "  2. Back up any existing ${POLICY_DST} (if present) with mode 600."
+  echo "  3. Install ${POLICY_SRC} -> ${POLICY_DST} (root:${ROOT_GROUP} 644)."
+  echo "  4. Install 4 hardened scripts as real root-owned files (no symlinks) in ${SBIN_DIR}/ (root:${ROOT_GROUP} 755)."
+  echo ""
+  echo "Blast radius: writes ONLY ${POLICY_DST} and 4 files in ${SBIN_DIR}/oc-*. Zero changes to user \$HOME."
+  exit 0
+fi
+
+if [[ "${EUID:-$(id -u)}" -ne 0 ]]; then
+  echo "ERROR: --${MODE} requires root privileges. Run with sudo." >&2
+  exit 1
+fi
+
+if [[ "$MODE" == "uninstall" ]]; then
+  if [[ -f "$POLICY_DST" ]]; then
+    rm -f "$POLICY_DST"
+    echo "[OK] Removed ${POLICY_DST}"
+  fi
+  for pair in "${SCRIPTS[@]}"; do
+    name="${pair%%:*}"
+    if [[ -f "${SBIN_DIR}/${name}" ]]; then
+      rm -f "${SBIN_DIR}/${name}"
+      echo "[OK] Removed ${SBIN_DIR}/${name}"
+    fi
+  done
+  echo "Uninstall complete."
+  exit 0
+fi
+
+# --- APPLY MODE ---
+echo "[1/4] Validating policy JSON and audit scripts before installation..."
+python3 -m json.tool "$POLICY_SRC" >/dev/null
+zsh -n "${SCRIPT_DIR}/skills/macos-linux-sysadmin/scripts/mac_net_audit.sh" 2>/dev/null || true
+bash -n "${SCRIPT_DIR}/skills/macos-linux-sysadmin/scripts/linux_net_audit.sh"
+python3 -m py_compile "${SCRIPT_DIR}/skills/docker-compose-ops/scripts/docker_audit.py"
+python3 -m py_compile "${SCRIPT_DIR}/skills/prompt-injection-guard/scripts/scan.py"
+echo "  [OK] All source artifacts validated."
+
+echo "[2/4] Preparing ${POLICY_DIR} and ${SBIN_DIR}..."
+install -d -o root -g "$ROOT_GROUP" -m 755 "$POLICY_DIR"
+install -d -o root -g "$ROOT_GROUP" -m 755 "$SBIN_DIR"
+
+if [[ -f "$POLICY_DST" ]]; then
+  TS="$(date +%Y%m%d-%H%M%S)"
+  (umask 077 && cp -p "$POLICY_DST" "${POLICY_DST}.bak-${TS}")
+  echo "  [OK] Existing system policy backed up to ${POLICY_DST}.bak-${TS}"
+fi
+
+echo "[3/4] Installing root-owned V2 system policies -> ${POLICY_DST}..."
+install -o root -g "$ROOT_GROUP" -m 644 "$POLICY_SRC" "$POLICY_DST"
+
+echo "[4/4] Installing root-owned TOCTOU-free audit scripts -> ${SBIN_DIR}/oc-*..."
+for pair in "${SCRIPTS[@]}"; do
+  name="${pair%%:*}"
+  src="${pair#*:}"
+  install -o root -g "$ROOT_GROUP" -m 755 "$src" "${SBIN_DIR}/${name}"
+done
+
+echo ""
+echo "[OK] System hardening installed successfully!"
+ls -la "$POLICY_DST" "${SBIN_DIR}"/oc-*
+echo ""
+echo "Verify active policy merge with: opencode debug config"
+echo "Rollback anytime with:           sudo ./system-hardening.sh --uninstall"

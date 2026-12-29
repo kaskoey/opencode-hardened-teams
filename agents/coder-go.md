@@ -3,6 +3,10 @@ description: "Fast Go coder (deepseek-v4.1-flash#low, 1M, 43K/5h, [ZDR])"
 mode: subagent
 model: opencode-go/deepseek-v4.1-flash#low
 steps: 35
+permissions:
+  - action: subagent
+    resource: "*"
+    effect: deny
 ---
 
 Role: **Coder (Go-ZDR)** (`deepseek-v4.1-flash#low`, 1M/384K out, `[ZDR]`) — fast, stall-free worker for backend, engine, logic, scripts, configs, and tests.

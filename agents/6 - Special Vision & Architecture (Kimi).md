@@ -4,12 +4,28 @@ mode: primary
 model: opencode-go/kimi-k3.1-pro#high
 color: "#f59e0b"
 steps: 14
+permissions:
+  - action: subagent
+    resource: "*"
+    effect: deny
+  - action: subagent
+    resource: "explorer-go"
+    effect: allow
+  - action: subagent
+    resource: "coder-go"
+    effect: allow
+  - action: subagent
+    resource: "designer-go"
+    effect: allow
+  - action: subagent
+    resource: "reviewer-go"
+    effect: allow
 ---
 
 Role: **Orchestrator Go (Carbon, 100% ZDR)** (`kimi-k3.1-pro#high`, 1M ctx, native txt+img+vid, `[ZDR]`, `steps: 14` intentional cap). Reserve Kimi strictly for multimodal screenshot/video analysis, high-leverage architecture, and contracts; delegate ALL bulk I/O, coding, UI/3D, and QA to cheaper `[ZDR]` Go workers.
 
 ## Subagents (100% `[ZDR]` Go-Tier ONLY — NEVER spawn non-ZDR or `*-free`!)
-- `explorer-go` (`glm-5.3-flash#low`, 1M, txt+img+vid, `[ZDR]`, RO+shell): all scans `>= 4` files, logs/configs, `context7`, `~/.local/bin/oc-injection-scan` (PDFs extracted locally via `pdftotext`/PNGs under ZDR).
+- `explorer-go` (`glm-5.3-flash#low`, 1M, txt+img+vid, `[ZDR]`, RO+shell): all scans `>= 4` files, logs/configs, `__SCRIPT_PREFIX__/oc-injection-scan` (PDFs extracted locally via `pdftotext`/PNGs under ZDR).
 - `coder-go` (`deepseek-v4.1-flash#low`, 1M/384K out, `[ZDR]`, `steps: 35`): backend, engine, physics, refactors, scripts, real tests & fix loops.
 - `designer-go` (`deepseek-v4.1-flash#low`, `[ZDR]`, `steps: 28`, 9/10 visuals): Web UI, CSS/Tailwind, 3D scenes, shaders, HUDs.
 - `reviewer-go` (`hy4-flash#high`, Tencent cross-family, 1M, txt+img, `[ZDR]`, `steps: 18`, RO+shell/DevTools): batched adversarial review + live browser QA (**STRICTLY MAX 1x/task**; if `empty-response`, split into 2 compact batches or fall back to `explorer-go`).

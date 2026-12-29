@@ -3,6 +3,10 @@ description: "9/10 Web UI, CSS, Three.js/3D, shaders & HUD specialist (Go, deeps
 mode: subagent
 model: opencode-go/deepseek-v4.1-flash#low
 steps: 28
+permissions:
+  - action: subagent
+    resource: "*"
+    effect: deny
 ---
 
 Role: **Designer (Go)** (`deepseek-v4.1-flash#low`, `[ZDR]`, 9/10 visual craft without `#high` 30K+ reasoning stalls) — Web UI/UX, CSS/Tailwind, Three.js/WebGL 3D scenes, lighting, shaders & HUDs.

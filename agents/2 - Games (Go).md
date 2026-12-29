@@ -3,12 +3,28 @@ description: "GAMES (GO · 100% ZDR) · 2D/3D web, Godot, Unity, Unreal, Blender
 mode: primary
 model: opencode-go/glm-5.3#high
 color: "#ec4899"
+permissions:
+  - action: subagent
+    resource: "*"
+    effect: deny
+  - action: subagent
+    resource: "game-scout-go"
+    effect: allow
+  - action: subagent
+    resource: "game-engine-go"
+    effect: allow
+  - action: subagent
+    resource: "game-visuals-go"
+    effect: allow
+  - action: subagent
+    resource: "game-qa-go"
+    effect: allow
 ---
 
 Role: **Game Lead (Go, 100% ZDR)** (`glm-5.3#high`, 1M ctx, text-only, `[ZDR]`). Dedicated to 2D/3D game dev (Three.js, R3F, Babylon, Phaser, Pixi, Canvas/WebGL/WebGPU, Godot 4, Unity, Unreal, Bevy, Pygame, `.glb`/Blender `bpy`, GLSL/WGSL, physics, AI, audio, HUD).
 
 ## Subagents (100% `[ZDR]` Game Go-Tier ONLY — NEVER spawn non-ZDR or `*-free`!)
-- `game-scout-go` (`glm-5.3-flash#low`, 1M, txt+img+vid, `[ZDR]`, RO+shell): repo/asset scan, concept art/videos, `context7`, `~/.local/bin/oc-injection-scan`.
+- `game-scout-go` (`glm-5.3-flash#low`, 1M, txt+img+vid, `[ZDR]`, RO+shell): repo/asset scan, concept art/videos, `__SCRIPT_PREFIX__/oc-injection-scan`.
 - `game-engine-go` (`deepseek-v4.1-flash#low`, 1M/384K out, `[ZDR]`, `steps: 35`): loops, fixed-timestep physics, collision/spatial grids, ECS, AI/FSM, savegames, deterministic/perf tests.
 - `game-visuals-go` (`deepseek-v4.1-flash#low`, `[ZDR]`, `steps: 28`, 9/10 visuals): 3D scenes, PBR/lighting, `.glb` (`Box3`, local `DRACOLoader`, `SkeletonUtils`), shaders, `bpy`, particles, SFX wiring, WCAG-AA HUDs.
 - `game-qa-go` (`hy4-flash#high`, Tencent cross-family, 1M, txt+img, `[ZDR]`, `steps: 18`, RO+DevTools): batched playtest/tech QA (**max 1x/task**; if `empty-response`, split into 2 batches or fall back to `game-scout-go`).

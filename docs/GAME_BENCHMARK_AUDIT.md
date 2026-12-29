@@ -30,7 +30,43 @@ To move beyond theoretical prompt debates, six multi-agent team configurations w
 
 ---
 
-## 3. Four Counter-Intuitive Findings From the Blind Playtest
+## 3. Visual Comparison Gallery (Sorted by Blind Rank)
+
+All six screenshots below are direct headless Chromium viewport captures of the final blind-playtested WebGL builds (`AEGIS GRID 3D`, stripped of all PNG metadata chunks; in-game UI labels reflect the original German playtest prompt). Comparing **#1 Creation E (`17/20`, `0.39%` Go equiv.)** against **#6 Creation D (`5/20`, ranked #1 in automated code review)** illustrates why automated unit tests and code reviews alone cannot substitute for real visual evaluation.
+
+### #1 — Creation E (`17/20`: Visuals `9/10`, Function `8/10` · `42/42` Tests · `0.000%` Free / `0.39%` Go ZDR equiv.)
+*Built by `DeepSeek V4.1 Flash Free#high` + `coder-free` (now `3 - Free Champion` & ZDR twin `7 - Go Champion ZDR`).*
+
+![#1 Creation E — DeepSeek V4.1 Flash (9/10 Visuals, 8/10 Function)](assets/game-benchmark/01-creation-e-deepseek.png)
+
+### #2 — Creation B (`12/20`: Visuals `6/10`, Function `6/10` · `24/24` Tests · `13.02%` Go)
+*Built by `Kimi K3.1 Pro#high` + `coder-go` + `reviewer-go` (now `6 - Special Vision & Architecture`).*
+
+![#2 Creation B — Kimi K3.1 Pro (6/10 Visuals, 6/10 Function)](assets/game-benchmark/02-creation-b-kimi.png)
+
+### #3 — Creation F (`10/20`: Visuals `5/10`, Function `5/10` · `29/29` Tests · `14.20%` Go)
+*Built by `GLM-5.3#high` + uncapped Kimi `game-visuals-go` (pre-surgery `2 - Games (Go)`).*
+
+![#3 Creation F — GLM-5.3 + Kimi Visuals (5/10 Visuals, 5/10 Function)](assets/game-benchmark/03-creation-f-glm-kimi.png)
+
+### #4 — Creation C (`9/20`: Visuals `4/10`, Function `5/10` · `11/11` Tests · `0.000%` Free)
+*Built by `Muse Ember Free#medium` + `reviewer-free` (pre-surgery `4 - Free Daily & PDF-Video`).*
+
+![#4 Creation C — Muse Ember Free + Reviewer (4/10 Visuals, 5/10 Function)](assets/game-benchmark/04-creation-c-muse-free.png)
+
+### #5 — Creation A (`8/20`: Visuals `3/10`, Function `5/10` · `13/13` Tests · `0.000%` Free)
+*Built solo by `Muse Ember Free#medium` (pre-surgery `5 - Games Free & Video`).*
+
+![#5 Creation A — Muse Ember Free Solo (3/10 Visuals, 5/10 Function)](assets/game-benchmark/05-creation-a-muse-solo.png)
+
+### #6 — Creation D (`5/20`: Visuals `1/10`, Function `4/10` · `22/22` Tests · `3.30%` Go · Ranked #1 `89/100` in Code Review)
+*Built by `GLM-5.3#high` + Muse `coder-go` (pre-surgery `1 - Go-To Daily` — directly triggered adding `designer-go`).*
+
+![#6 Creation D — GLM-5.3 + Muse Frontend (1/10 Visuals, 4/10 Function despite #1 Code Review)](assets/game-benchmark/06-creation-d-glm-muse.png)
+
+---
+
+## 4. Four Counter-Intuitive Findings From the Blind Playtest
 
 1. **Automated code reviews alone can completely mislead on user-facing quality:**
    - Creation `D` (`orchestrator-go`) won **#1 (`89/100`)** in peer code review, passed `22/22` unit tests, and passed every automated Chromium check — yet finished **last (`5/20`, `1/10` visuals)** when actually played blind by a human.
@@ -45,7 +81,7 @@ To move beyond theoretical prompt debates, six multi-agent team configurations w
 
 ---
 
-## 4. The 7-Point Surgical Architecture Refactor (How This Repo Was Shaped)
+## 5. The 7-Point Surgical Architecture Refactor (How This Repo Was Shaped)
 
 Every major team design choice in this repository traces directly back to this audit (followed by our 100% `[ZDR]` Go standardization and 11-cycle hardening):
 

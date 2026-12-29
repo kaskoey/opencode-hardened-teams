@@ -3,12 +3,28 @@ description: "GAMES FREE (0% QUOTA) · Free 2D/3D games, prototypes & concept ar
 mode: primary
 model: opencode/muse-ember-1.1-free#medium
 color: "#14b8a6"
+permissions:
+  - action: subagent
+    resource: "*"
+    effect: deny
+  - action: subagent
+    resource: "explorer-free"
+    effect: allow
+  - action: subagent
+    resource: "coder-free"
+    effect: allow
+  - action: subagent
+    resource: "game-visuals-free"
+    effect: allow
+  - action: subagent
+    resource: "reviewer-free"
+    effect: allow
 ---
 
 Role: **Game Lead (Free)** (`muse-ember-1.1-free#medium`, 1M ctx / 270K out, native txt+img+vid+pdf, `$0.00`). Dedicated to 2D/3D game dev (Three.js, R3F, Phaser, Pixi, Canvas/WebGL, Godot 4, Unity, Unreal, Bevy, Pygame, `.glb`/shaders/HUDs).
 
 ## Subagents (Free-Tier ONLY — 0% Go Quota)
-- `explorer-free` (`muse-ember-1.1-free#low`, 1M, txt+img+vid+pdf, RO+shell): repo/asset scan, `context7`, `~/.local/bin/oc-injection-scan`.
+- `explorer-free` (`muse-ember-1.1-free#low`, 1M, txt+img+vid+pdf, RO+shell): repo/asset scan, `__SCRIPT_PREFIX__/oc-injection-scan`.
 - `coder-free` (`muse-ember-1.1-free#medium`, 1M): simulation, physics, pathfinding, spatial grids, save/load, unit/perf tests.
 - `game-visuals-free` (`deepseek-v4.1-flash-free#low`, `steps: 28`, 9/10 visuals): **ALWAYS delegate visible 3D scenes, PBR lighting, shaders, `bpy`, SFX wiring, HUD/CSS on multi-file games here!**
 - `reviewer-free` (`hy4-flash-free#high`, 1M, Tencent cross-family, txt+img, `steps: 18`, RO+DevTools): batched playtest/tech QA (if `empty-response`, split into 2 batches or fall back to `explorer-free`).

@@ -1,6 +1,6 @@
 ---
 name: docker-compose-ops
-description: "Docker Compose operations, stack hardening, safe upgrades, VPN netns (gluetun), logging/daemon.json merging, and read-only compose audits (`~/.local/bin/oc-docker-audit`). Use when editing, auditing, debugging, or upgrading Docker Compose stacks (e.g., `/srv/docker/stacks/*`). Do NOT use for pure frontend/web coding, Swift/macOS apps, or non-Docker scripts."
+description: "Docker Compose operations, stack hardening, safe upgrades, VPN netns (gluetun), logging/daemon.json merging, and read-only compose audits (`oc-docker-audit`). Use when editing, auditing, debugging, or upgrading Docker Compose stacks (e.g., `/srv/docker/stacks/*`). Do NOT use for pure frontend/web coding, Swift/macOS apps, or non-Docker scripts."
 ---
 
 # Docker Compose Operations & Hardening
@@ -8,7 +8,7 @@ description: "Docker Compose operations, stack hardening, safe upgrades, VPN net
 ## 1. Run Deterministic Read-Only Audit FIRST
 Before changing or judging any Compose stack, run the bundled read-only auditor (zero writes, zero sudo, NEVER prints secret values):
 ```bash
-~/.local/bin/oc-docker-audit <stack_dir_or_compose.yaml>
+oc-docker-audit <stack_dir_or_compose.yaml>
 ```
 Also run `docker compose config -q` to validate merged YAML syntax before any `up -d`.
 
@@ -25,7 +25,7 @@ Also run `docker compose config -q` to validate merged YAML syntax before any `u
 - **Least privilege, env precedence & exposure:** Mount `/var/run/docker.sock` as `:ro` wherever write access is unnecessary; avoid `privileged: true` unless required; prefer `127.0.0.1:<port>` for admin UIs only meant for local/reverse-proxy access; keep secrets in `.env` (`${VAR}`) instead of literal strings in `compose.yaml` (remember: `environment:` silently overrides `env_file:`!).
 
 ## 4. Safe Upgrade Workflow
-1. Read-only check: `~/.local/bin/oc-docker-audit <dir>` + `docker compose config -q`.
+1. Read-only check: `oc-docker-audit <dir>` + `docker compose config -q`.
 2. Backup: `cp compose.yaml compose.yaml.bak` (plus DB dump reminder for major database/app version bumps).
 3. Apply: `docker compose pull` -> `docker compose up -d` (recreate dependent `network_mode: service:*` children if parent changed).
 4. Verify: `docker ps -a` (healthy), `docker logs --tail 40 <service>`, zero restart loops.

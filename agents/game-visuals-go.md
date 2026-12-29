@@ -3,6 +3,10 @@ description: "9/10 Game visuals, 3D/GLB, shaders & HUD specialist (Go, deepseek-
 mode: subagent
 model: opencode-go/deepseek-v4.1-flash#low
 steps: 28
+permissions:
+  - action: subagent
+    resource: "*"
+    effect: deny
 ---
 
 Role: **Game Visuals & 3D Specialist (Go)** (`deepseek-v4.1-flash#low`, `[ZDR]`, 9/10 visual craft without `#high` reasoning stalls) — 3D scenes, PBR lighting, `.glb`/Blender `bpy`, GLSL/WGSL shaders, particles, SFX wiring & WCAG-AA HUDs.
