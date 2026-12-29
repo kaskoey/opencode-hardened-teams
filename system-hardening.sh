@@ -150,17 +150,25 @@ if [[ "$MODE" == "uninstall" ]]; then
 fi
 
 # --- APPLY MODE ---
-echo "[1/4] Validating policy JSON and audit scripts before installation..."
-python3 -m json.tool "$POLICY_SRC" >/dev/null
+echo "[1/4] Validating policy JSON, pinned system shebangs, and audit scripts before installation..."
+/usr/bin/python3 -I -m json.tool "$POLICY_SRC" >/dev/null
 if command -v zsh >/dev/null 2>&1; then
   zsh -n "${SCRIPT_DIR}/skills/macos-linux-sysadmin/scripts/mac_net_audit.sh"
 fi
 bash -n "${SCRIPT_DIR}/skills/macos-linux-sysadmin/scripts/linux_net_audit.sh"
-python3 -c 'import ast, pathlib, sys; [ast.parse(pathlib.Path(p).read_text(encoding="utf-8")) for p in sys.argv[1:]]' \
+/usr/bin/python3 -I -c 'import ast, pathlib, sys; [ast.parse(pathlib.Path(p).read_text(encoding="utf-8")) for p in sys.argv[1:]]' \
   "${SCRIPT_DIR}/skills/macos-linux-sysadmin/scripts/syntax_check.py" \
   "${SCRIPT_DIR}/skills/docker-compose-ops/scripts/docker_audit.py" \
   "${SCRIPT_DIR}/skills/prompt-injection-guard/scripts/scan.py"
-echo "  [OK] All source artifacts validated."
+for pair in "${SCRIPTS[@]}"; do
+  src="${pair#*:}"
+  first_line="$(head -n 1 "$src")"
+  if [[ "$first_line" == *"env "* ]]; then
+    echo "ERROR: Refusing to install script with unpinned '/usr/bin/env' shebang: ${src} (${first_line})" >&2
+    exit 1
+  fi
+done
+echo "  [OK] All source artifacts and pinned system shebangs validated."
 
 echo "[2/4] Preparing ${POLICY_DIR} and ${SBIN_DIR}..."
 install -d -o root -g "$ROOT_GROUP" -m 755 "$POLICY_DIR"
@@ -208,7 +216,16 @@ echo ""
 echo "[OK] System hardening installed successfully!"
 ls -la "$POLICY_DST" "${SBIN_DIR}"/oc-*
 echo ""
-echo "IMPORTANT: Re-run user installer once so agents & skills bind to /usr/local/sbin/oc-*:"
+if [[ -n "${SUDO_USER:-}" ]]; then
+  USER_HOME="$(/usr/bin/python3 -I -c 'import pwd, sys; print(pwd.getpwnam(sys.argv[1]).pw_dir)' "$SUDO_USER" 2>/dev/null || true)"
+  if [[ -n "$USER_HOME" && -d "${USER_HOME}/.config/opencode/agents" ]] && grep -qs '\.local/bin/oc-' "${USER_HOME}/.config/opencode/agents"/*.md 2>/dev/null; then
+    echo "[ACTION REQUIRED] ${USER_HOME}/.config/opencode/agents/ still references ~/.local/bin/oc-*!"
+    echo "  Re-run user installer NOW so agents & permissions bind to root-owned /usr/local/sbin/oc-*:"
+    echo "  ./install.sh --apply$([[ $HEADLESS -eq 1 ]] && echo ' --headless')$([[ $STRICT_ZDR -eq 1 ]] && echo ' --strict-zdr')$([[ $WITH_CONTEXT7 -eq 1 ]] && echo ' --with-context7')"
+    echo ""
+  fi
+fi
+echo "If this is a fresh install, re-run user installer once so agents & skills bind to /usr/local/sbin/oc-*:"
 echo "  ./install.sh --apply$([[ $HEADLESS -eq 1 ]] && echo ' --headless')$([[ $STRICT_ZDR -eq 1 ]] && echo ' --strict-zdr')$([[ $WITH_CONTEXT7 -eq 1 ]] && echo ' --with-context7')"
 echo ""
 echo "Verify active policy merge with: opencode debug config"

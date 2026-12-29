@@ -1,17 +1,17 @@
-#!/usr/bin/env bash
+#!/bin/bash
 # Deterministic, 100% read-only Linux server / Docker / cron / network snapshot (v2 hardened).
-# Zero writes, zero sudo, zero secret reads. Hard-pinned PATH, no silent truncation, cron secret redaction.
+# Zero writes, zero sudo, zero secret reads. Pinned system shell + PATH, no silent truncation, cron secret redaction.
 export PATH="/usr/sbin:/usr/bin:/sbin:/bin"
 set -uo pipefail
 
 redact_secrets() {
   sed -E \
     -e 's|([a-zA-Z][a-zA-Z0-9+.-]*://)[^/@[:space:]:]*:[^/@[:space:]]+@|\1[REDACTED]@|g' \
-    -e 's/((^|[[:space:]])(-u|--user)([[:space:]]+|=))("[^"]*"|'\''[^'\'']*'\''|[^[:space:]]+)/\1[REDACTED]/g' \
-    -e 's/((token|password|passwd|secret|api[_-]?key|access[_-]?key|auth)[[:space:]]*[=:][[:space:]]*)("[^"]*"|'\''[^'\'']*'\'')/\1[REDACTED]/Ig' \
-    -e 's/((token|password|passwd|secret|api[_-]?key|access[_-]?key|auth)[[:space:]]*[=:][[:space:]]*)[^[:space:]"'\'']+/\1[REDACTED]/Ig' \
-    -e 's/(Bearer[[:space:]]+)[A-Za-z0-9._~+\/-]+=*/\1[REDACTED]/Ig' \
-    -e 's/(Basic[[:space:]]+)[A-Za-z0-9+\/=]+/\1[REDACTED]/Ig'
+    -e 's/((Bearer|Basic|Token)[[:space:]]+)[A-Za-z0-9._~+\/-]+=*/\1[REDACTED]/Ig' \
+    -e 's/((^|[[:space:]])(-u[[:space:]]+|--user([[:space:]]+|=)))("[^"]*"|'\''[^'\'']*'\''|[^[:space:]]+)/\1[REDACTED]/g' \
+    -e 's/((^|[[:space:]])-u)([^[:space:]:]+:[^[:space:]]+|"[^"]*"|'\''[^'\'']*'\'')/\1[REDACTED]/g' \
+    -e 's/((token|password|passwd|pass|secret|api[_-]?key|access[_-]?key|auth)[A-Za-z0-9_-]*[[:space:]]*[=:][[:space:]]*)("[^"]*"|'\''[^'\'']*'\'')/\1[REDACTED]/Ig' \
+    -e 's/((token|password|passwd|pass|secret|api[_-]?key|access[_-]?key|auth)[A-Za-z0-9_-]*[[:space:]]*[=:][[:space:]]*)[^[:space:]"'\'']+/\1[REDACTED]/Ig'
 }
 
 echo "=== 1. OS & KERNEL ==="

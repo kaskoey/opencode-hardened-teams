@@ -1,20 +1,23 @@
-#!/usr/bin/env python3
+#!/usr/bin/python3 -I
 """Deterministic, 100% read-only Docker Compose security & hygiene auditor (v2 hardened).
 
 Protections:
+- Runs under pinned system Python with `-I` (isolated mode: ignores PYTHONPATH,
+  user site-packages, and workspace `.venv` binaries).
 - Rejects symlinks (CRITICAL) and non-regular files/FIFOs (O_NOFOLLOW + fstat S_ISREG)
   BEFORE opening or invoking `docker compose config`.
 - Indentation-independent YAML parsing (uses PyYAML safe_load when available, otherwise a
-  clean dynamic-indent parser that strips inline `#` comments outside quotes — handles
-  2-space, 4-space, mixed-indent, and long-syntax volume mounts accurately).
+  clean dynamic-indent parser that strips inline `#` comments outside quotes).
 - Audits compose.yaml, compose.yml, docker-compose.yaml, docker-compose.yml, AND
   compose.override.y*ml / docker-compose.override.y*ml.
-- Checks: stateful DB :latest/unpinned, privileged: true, writable /var/run/docker.sock &
-  /run/docker.sock (short & long syntax, immune to `# :ro` comment tricks), dangerous cap_add,
-  pid: host, userns_mode: host, unconfined security_opt, literal secrets in environment
-  (prints key names ONLY), ports exposed on 0.0.0.0/all interfaces, network_mode: service:* + ports,
-  and logging caps.
-- Scrubs stderr from `docker compose config -q` so interpolated .env values cannot leak.
+- Checks: stateful DB :latest/unpinned, privileged: true, ANY /var/run/docker.sock or
+  /run/docker.sock mount (BOTH rw and :ro = CRITICAL because :ro does not restrict API
+  writes over Unix sockets!), normalized critical host bind mounts (/, /etc, /root, /.ssh,
+  etc.), devices:, include:/extends:, dangerous cap_add, pid/ipc/cgroup/userns_mode: host,
+  network_mode: host (MEDIUM), unconfined security_opt, literal secrets in environment,
+  ports exposed on 0.0.0.0/all interfaces, network_mode: service:* + ports, and logging caps.
+- Runs static audit BEFORE `docker compose --env-file /dev/null -f <file> config --no-interpolate -q`
+  (skips docker compose config when include:/extends: or symlink/syntax errors exist) and scrubs stderr.
 
 Exit codes: 0 = OK/INFO only, 2 = CRITICAL/HIGH findings, 1 = usage error.
 """
@@ -49,12 +52,31 @@ DOCKER_SOCK_PATHS = ("/var/run/docker.sock", "/run/docker.sock")
 SENSITIVE_HOST_ROOTS = ("/etc", "/root", "/proc", "/sys", "/boot", "/dev", "/var/run", "/run")
 
 
+def normalize_mount_source(src: str) -> str:
+    """Normalize POSIX bind-mount source path (collapses `//etc` and `/tmp/../` traversal)."""
+    s = src.strip().strip("'\"")
+    if not s:
+        return ""
+    if s.startswith("/"):
+        # Python posixpath.normpath keeps leading `//` per POSIX; collapse `//` to `/`!
+        norm = os.path.normpath(s)
+        while norm.startswith("//"):
+            norm = norm[1:]
+        return norm
+    return os.path.normpath(s)
+
+
+def is_docker_sock_path(src: str) -> bool:
+    norm = normalize_mount_source(src).lower()
+    return any(norm == sp or norm.endswith(sp) for sp in DOCKER_SOCK_PATHS)
+
+
 def classify_host_mount(src: str, ro: bool):
     """Return (severity, message) if bind mount exposes critical host paths (excluding docker.sock)."""
     s = src.strip().strip("'\"")
-    if not s or any(sp in s for sp in DOCKER_SOCK_PATHS):
+    if not s or is_docker_sock_path(s):
         return None
-    norm = s.rstrip("/") or "/"
+    norm = normalize_mount_source(s)
     low = norm.lower()
     if "/.ssh" in low or low.endswith("/.ssh") or low.startswith("~/.ssh"):
         return ("CRITICAL", f"Sensitive SSH directory mounted into container: {s}")
@@ -63,7 +85,7 @@ def classify_host_mount(src: str, ro: bool):
     for root in SENSITIVE_HOST_ROOTS:
         if norm == root or norm.startswith(root + "/"):
             sev = "CRITICAL" if (not ro and root in ("/etc", "/root", "/dev")) else "HIGH"
-            return (sev, f"Sensitive host path '{s}' mounted into container ({'ro' if ro else 'rw'})")
+            return (sev, f"Sensitive host path '{s}' (normalized '{norm}') mounted into container ({'ro' if ro else 'rw'})")
     return None
 
 
@@ -261,6 +283,12 @@ def audit_services_from_yaml(path: str, data: dict, raw_lines: list):
         if str(cfg.get("pid", "")).strip().lower() == "host":
             findings.append(("HIGH", f"{path}:{find_line('pid:', svc_line, svc_line)}", f"[{svc_name}] pid: host shares host PID namespace"))
 
+        if str(cfg.get("ipc", "")).strip().lower() == "host":
+            findings.append(("HIGH", f"{path}:{find_line('ipc:', svc_line, svc_line)}", f"[{svc_name}] ipc: host shares host IPC namespace"))
+
+        if str(cfg.get("cgroup", "")).strip().lower() == "host":
+            findings.append(("HIGH", f"{path}:{find_line('cgroup:', svc_line, svc_line)}", f"[{svc_name}] cgroup: host shares host cgroup namespace"))
+
         if str(cfg.get("userns_mode", "")).strip().lower() == "host":
             findings.append(("HIGH", f"{path}:{find_line('userns_mode', svc_line, svc_line)}", f"[{svc_name}] userns_mode: host disables user namespace isolation"))
 
@@ -281,7 +309,7 @@ def audit_services_from_yaml(path: str, data: dict, raw_lines: list):
         nm = str(cfg.get("network_mode") or "").strip()
         ports = cfg.get("ports") or []
         if nm == "host":
-            findings.append(("INFO", f"{path}:{find_line('network_mode', svc_line, svc_line)}", f"[{svc_name}] network_mode: host"))
+            findings.append(("MEDIUM", f"{path}:{find_line('network_mode', svc_line, svc_line)}", f"[{svc_name}] network_mode: host exposes host loopback (127.0.0.1) services to container"))
         elif nm.startswith("service:") and ports:
             findings.append(("CRITICAL", f"{path}:{find_line('ports:', svc_line, svc_line)}", f"[{svc_name}] ports declared on service using network_mode={nm}"))
 
@@ -309,11 +337,9 @@ def audit_services_from_yaml(path: str, data: dict, raw_lines: list):
                 if isinstance(v, dict):
                     src = str(v.get("source") or "")
                     ro = v.get("read_only") is True or str(v.get("read_only", "")).lower() == "true"
-                    if any(sp in src for sp in DOCKER_SOCK_PATHS):
-                        if not ro:
-                            findings.append(("HIGH", f"{path}:{find_line('docker.sock', svc_line, svc_line)}", f"[{svc_name}] Writable docker.sock bind mount (long syntax)"))
-                        else:
-                            findings.append(("INFO", f"{path}:{find_line('docker.sock', svc_line, svc_line)}", f"[{svc_name}] Read-only docker.sock bind mount (long syntax)"))
+                    if is_docker_sock_path(src):
+                        mode_note = ":ro does NOT restrict Docker API writes -> host root" if ro else "writable -> host root"
+                        findings.append(("CRITICAL", f"{path}:{find_line('docker.sock', svc_line, svc_line)}", f"[{svc_name}] Docker socket mounted ({mode_note}; use API-filtering socket proxy with POST=0)"))
                     else:
                         hm = classify_host_mount(src, ro)
                         if hm:
@@ -324,11 +350,9 @@ def audit_services_from_yaml(path: str, data: dict, raw_lines: list):
                     src = parts[0].strip() if parts else ""
                     opts = parts[2].split(",") if len(parts) >= 3 else []
                     ro = "ro" in [o.strip() for o in opts]
-                    if any(sp in vs for sp in DOCKER_SOCK_PATHS):
-                        if ro:
-                            findings.append(("INFO", f"{path}:{find_line('docker.sock', svc_line, svc_line)}", f"[{svc_name}] Read-only docker.sock mount (:ro)"))
-                        else:
-                            findings.append(("HIGH", f"{path}:{find_line('docker.sock', svc_line, svc_line)}", f"[{svc_name}] Writable docker.sock mount (consider :ro or socket proxy)"))
+                    if is_docker_sock_path(src) or any(sp in vs for sp in DOCKER_SOCK_PATHS):
+                        mode_note = ":ro does NOT restrict Docker API writes -> host root" if ro else "writable -> host root"
+                        findings.append(("CRITICAL", f"{path}:{find_line('docker.sock', svc_line, svc_line)}", f"[{svc_name}] Docker socket mounted ({mode_note}; use API-filtering socket proxy with POST=0)"))
                     elif len(parts) >= 2:
                         hm = classify_host_mount(src, ro)
                         if hm:
@@ -371,6 +395,12 @@ def audit_services_from_fallback(path: str, services: dict):
         if "pid" in meta and str(meta["pid"][0]).lower() == "host":
             findings.append(("HIGH", f"{path}:{meta['pid'][1]}", f"[{svc_name}] pid: host shares host PID namespace"))
 
+        if "ipc" in meta and str(meta["ipc"][0]).lower() == "host":
+            findings.append(("HIGH", f"{path}:{meta['ipc'][1]}", f"[{svc_name}] ipc: host shares host IPC namespace"))
+
+        if "cgroup" in meta and str(meta["cgroup"][0]).lower() == "host":
+            findings.append(("HIGH", f"{path}:{meta['cgroup'][1]}", f"[{svc_name}] cgroup: host shares host cgroup namespace"))
+
         if "userns_mode" in meta and str(meta["userns_mode"][0]).lower() == "host":
             findings.append(("HIGH", f"{path}:{meta['userns_mode'][1]}", f"[{svc_name}] userns_mode: host disables user namespace isolation"))
 
@@ -395,7 +425,7 @@ def audit_services_from_fallback(path: str, services: dict):
         nm = meta["network_mode"][0] if "network_mode" in meta and isinstance(meta["network_mode"][0], str) else ""
         ports_list = meta["ports"][0] if "ports" in meta and isinstance(meta["ports"][0], list) else []
         if nm == "host":
-            findings.append(("INFO", f"{path}:{meta['network_mode'][1]}", f"[{svc_name}] network_mode: host"))
+            findings.append(("MEDIUM", f"{path}:{meta['network_mode'][1]}", f"[{svc_name}] network_mode: host exposes host loopback (127.0.0.1) services to container"))
         elif nm.startswith("service:") and ports_list:
             findings.append(("CRITICAL", f"{path}:{meta['ports'][1]}", f"[{svc_name}] ports declared on service using network_mode={nm}"))
 
@@ -424,11 +454,9 @@ def audit_services_from_fallback(path: str, services: dict):
             if isinstance(vval, dict):
                 src = str(vval.get("source") or "")
                 ro = str(vval.get("read_only", "")).lower() == "true"
-                if any(sp in src for sp in DOCKER_SOCK_PATHS):
-                    if not ro:
-                        findings.append(("HIGH", f"{path}:{vln}", f"[{svc_name}] Writable docker.sock bind mount (long syntax)"))
-                    else:
-                        findings.append(("INFO", f"{path}:{vln}", f"[{svc_name}] Read-only docker.sock bind mount (long syntax)"))
+                if is_docker_sock_path(src):
+                    mode_note = ":ro does NOT restrict Docker API writes -> host root" if ro else "writable -> host root"
+                    findings.append(("CRITICAL", f"{path}:{vln}", f"[{svc_name}] Docker socket mounted ({mode_note}; use API-filtering socket proxy with POST=0)"))
                 else:
                     hm = classify_host_mount(src, ro)
                     if hm:
@@ -439,11 +467,9 @@ def audit_services_from_fallback(path: str, services: dict):
                 src = parts[0].strip() if parts else ""
                 opts = parts[2].split(",") if len(parts) >= 3 else []
                 ro = "ro" in [o.strip() for o in opts]
-                if any(sp in vs for sp in DOCKER_SOCK_PATHS):
-                    if ro:
-                        findings.append(("INFO", f"{path}:{vln}", f"[{svc_name}] Read-only docker.sock mount (:ro)"))
-                    else:
-                        findings.append(("HIGH", f"{path}:{vln}", f"[{svc_name}] Writable docker.sock mount (consider :ro or socket proxy)"))
+                if is_docker_sock_path(src) or any(sp in vs for sp in DOCKER_SOCK_PATHS):
+                    mode_note = ":ro does NOT restrict Docker API writes -> host root" if ro else "writable -> host root"
+                    findings.append(("CRITICAL", f"{path}:{vln}", f"[{svc_name}] Docker socket mounted ({mode_note}; use API-filtering socket proxy with POST=0)"))
                 elif len(parts) >= 2:
                     hm = classify_host_mount(src, ro)
                     if hm:
@@ -530,17 +556,22 @@ def main():
     else:
         print("/etc/docker/daemon.json: absent")
 
-    # Hard-pin PATH to system directories before resolving docker (prevents PATH hijacking)
-    pinned_path = "/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin"
+    # Hard-pin PATH with root-owned OS system dirs FIRST (before /usr/local/bin & /opt/homebrew/bin)
+    pinned_path = "/usr/bin:/bin:/usr/sbin:/sbin:/usr/local/bin:/opt/homebrew/bin"
     os.environ["PATH"] = pinned_path
     docker_bin = shutil.which("docker", path=pinned_path)
     has_docker = docker_bin is not None
     crit_high = 0
     for f in files:
         print(f"\n--- {f} ---")
-        # NEVER pass symlinks or non-regular files to `docker compose config`!
+        # Run static audit FIRST (blocks symlinks, FIFOs, and external include:/extends: before calling docker!)
+        findings = audit_file(f)
+        unsafe_for_compose = any(
+            any(k in msg for k in ("Refused symlink", "Refused non-regular", "YAML syntax error", "include:", "extends:"))
+            for _, _, msg in findings
+        )
         is_safe_reg = (not os.path.islink(f)) and os.path.isfile(f) and stat.S_ISREG(os.lstat(f).st_mode)
-        if has_docker and is_safe_reg:
+        if has_docker and is_safe_reg and not unsafe_for_compose:
             try:
                 r = subprocess.run(
                     build_docker_config_cmd(docker_bin, f),
@@ -558,7 +589,8 @@ def main():
             except subprocess.TimeoutExpired:
                 crit_high += 1
                 print(f"  [HIGH] {f}:0  docker compose config --no-interpolate -q timed out")
-        findings = audit_file(f)
+        elif has_docker and unsafe_for_compose:
+            print("  [SKIP] docker compose config skipped due to symlink/syntax/include/extends finding")
         if not findings:
             print("  [OK] No issues detected")
         for sev, loc, msg in findings:

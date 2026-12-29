@@ -323,12 +323,22 @@
     },
     {
       "action": "tool.use",
+      "resource": "read:*/.envrc",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
       "resource": "read:.netrc",
       "effect": "deny"
     },
     {
       "action": "tool.use",
       "resource": "read:**/.netrc",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:*/.netrc",
       "effect": "deny"
     },
     {
@@ -343,12 +353,22 @@
     },
     {
       "action": "tool.use",
+      "resource": "read:*/.npmrc",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
       "resource": "read:.pypirc",
       "effect": "deny"
     },
     {
       "action": "tool.use",
       "resource": "read:**/.pypirc",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:*/.pypirc",
       "effect": "deny"
     },
     {
@@ -363,6 +383,31 @@
     },
     {
       "action": "tool.use",
+      "resource": "read:*/.git-credentials",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:.git/config",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:**/.git/config",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:.GIT/config",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:**/.GIT/config",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
       "resource": "read:.pgpass",
       "effect": "deny"
     },
@@ -373,12 +418,82 @@
     },
     {
       "action": "tool.use",
+      "resource": "read:*/.pgpass",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
       "resource": "read:.my.cnf",
       "effect": "deny"
     },
     {
       "action": "tool.use",
       "resource": "read:**/.my.cnf",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:*/.my.cnf",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:.zsh_history",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:*/.zsh_history",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:.bash_history",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:*/.bash_history",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:.python_history",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:*/.python_history",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:.node_repl_history",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:*/.node_repl_history",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:.psql_history",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:*/.psql_history",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:.mysql_history",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:*/.mysql_history",
       "effect": "deny"
     },
     {
@@ -439,6 +554,11 @@
     {
       "action": "tool.use",
       "resource": "read:**/.wgetrc",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:*/.wgetrc",
       "effect": "deny"
     },
     {
@@ -673,6 +793,76 @@
     },
     {
       "action": "tool.use",
+      "resource": "edit:*.env",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:*.env.*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:**/.env",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:**/.env.*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:*.ENV",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:*.ENV.*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:**/.ENV",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:**/.ENV.*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:*.env.example",
+      "effect": "allow"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:*.env.sample",
+      "effect": "allow"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:*.env.template",
+      "effect": "allow"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:**/.env.example",
+      "effect": "allow"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:**/.env.sample",
+      "effect": "allow"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:**/.env.template",
+      "effect": "allow"
+    },
+    {
+      "action": "tool.use",
       "resource": "edit:*/.config/opencode/*",
       "effect": "deny"
     },
@@ -798,6 +988,26 @@
     },
     {
       "action": "tool.use",
+      "resource": "edit:.git",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:**/.git",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:.GIT",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:**/.GIT",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
       "resource": "edit:.git/*",
       "effect": "deny"
     },
@@ -868,42 +1078,152 @@
     },
     {
       "action": "tool.use",
-      "resource": "edit:*.env",
+      "resource": "edit:*/.gitconfig",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "edit:*.env.*",
+      "resource": "edit:.gitconfig",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "edit:**/.env",
+      "resource": "edit:*/.config/git/*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "edit:**/.env.*",
+      "resource": "edit:.config/git/*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "edit:*.ENV",
+      "resource": "edit:*/.zshrc",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "edit:*.ENV.*",
+      "resource": "edit:.zshrc",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "edit:**/.ENV",
+      "resource": "edit:*/.zshenv",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "edit:**/.ENV.*",
+      "resource": "edit:.zshenv",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:*/.zprofile",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:.zprofile",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:*/.bashrc",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:.bashrc",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:*/.bash_profile",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:.bash_profile",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:*/.profile",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:.profile",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:*/Library/LaunchAgents/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:Library/LaunchAgents/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:*/.config/systemd/user/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:.config/systemd/user/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:*/.config/autostart/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:.config/autostart/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:*/.envrc",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:.envrc",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:*/.npmrc",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:.npmrc",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:*/.pypirc",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:.pypirc",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:*/.netrc",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:.netrc",
       "effect": "deny"
     },
     {
@@ -925,36 +1245,6 @@
       "action": "tool.use",
       "resource": "edit:.SSH/*",
       "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "edit:*.env.example",
-      "effect": "allow"
-    },
-    {
-      "action": "tool.use",
-      "resource": "edit:*.env.sample",
-      "effect": "allow"
-    },
-    {
-      "action": "tool.use",
-      "resource": "edit:*.env.template",
-      "effect": "allow"
-    },
-    {
-      "action": "tool.use",
-      "resource": "edit:**/.env.example",
-      "effect": "allow"
-    },
-    {
-      "action": "tool.use",
-      "resource": "edit:**/.env.sample",
-      "effect": "allow"
-    },
-    {
-      "action": "tool.use",
-      "resource": "edit:**/.env.template",
-      "effect": "allow"
     },
     {
       "action": "tool.use",
@@ -1184,6 +1474,96 @@
     {
       "action": "tool.use",
       "resource": "shell:chmod *a+rwx*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*GIT_PAGER*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*GIT_EXTERNAL_DIFF*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*GIT_CONFIG_*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*GIT_SSH*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*GIT_EXEC_PATH*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*GIT_DIR*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*GIT_WORK_TREE*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*GIT_ASKPASS*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*GIT_EDITOR*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*GIT_SEQUENCE_EDITOR*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*PYTHONPATH*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*PYTHONSTARTUP*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*PYTHONUSERBASE*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*LD_PRELOAD*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*DYLD_INSERT_LIBRARIES*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*DYLD_LIBRARY_PATH*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*BASH_ENV*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*ZDOTDIR*",
       "effect": "deny"
     },
     {
@@ -1699,6 +2079,66 @@
     {
       "action": "tool.use",
       "resource": "shell:*/.git-credentials*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*~/.zsh_history*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*$HOME/.zsh_history*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*/.zsh_history*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*~/.bash_history*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*$HOME/.bash_history*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*/.bash_history*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*~/Library/LaunchAgents*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*$HOME/Library/LaunchAgents*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*/Library/LaunchAgents*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*~/.config/systemd/user*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*$HOME/.config/systemd/user*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*/.config/systemd/user*",
       "effect": "deny"
     },
     {

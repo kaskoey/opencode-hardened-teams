@@ -1,17 +1,19 @@
-#!/usr/bin/env python3
+#!/usr/bin/python3 -I
 """Deterministic, read-only syntax checker wrapper (oc-syntax-check).
 
 Replaces raw `bash -n *`, `zsh -n *`, and `plutil -lint *` allowlist entries,
-eliminating flag-injection escapes such as `bash -n +n -c ...` or `plutil -convert -o ...`.
+eliminating flag-injection escapes (`bash -n +n -c ...`, `plutil -convert -o ...`).
 
 Protections:
-- Accepts ONLY a single regular-file path (plus optional strict mode flag
-  `--sh`, `--bash`, `--zsh`, or `--plist`).
+- Runs under pinned system Python with `-I` (isolated mode: ignores PYTHONPATH,
+  user site-packages, and workspace `.venv` binaries).
+- Accepts ONLY a single regular file strictly INSIDE `os.getcwd()` (blocks
+  external-directory read oracles).
 - Rejects any path starting with `-` or `+`, any symlink (`O_NOFOLLOW`),
-  any non-regular file/FIFO (`S_ISREG`), and any known secret/config path
-  (prevents syntax-error messages from leaking `.env` or key contents).
-- Invokes pinned system binaries directly (`shell=False`) with `--` end-of-options,
-  minimal clean `PATH`, `stdin=DEVNULL`, and 5s timeout.
+  any non-regular file/FIFO (`S_ISREG`), and any known secret/config path.
+- Reads exact file bytes once from the `O_NOFOLLOW` descriptor and pipes them via
+  `stdin` to the pinned system validator (`bash -n`, `zsh -n`, `sh -n`, `plutil -lint -`),
+  eliminating both path-based flag tricks and TOCTOU races.
 
 Exit codes: 0 = syntax OK, 1 = syntax error, 2 = rejected/invalid usage.
 """
@@ -28,7 +30,8 @@ ALLOWED_MODES = {"--sh": "sh", "--bash": "bash", "--zsh": "zsh", "--plist": "pli
 
 SECRET_NAMES = {
     ".env", ".envrc", ".netrc", ".npmrc", ".pypirc", ".wgetrc", ".git-credentials",
-    ".pgpass", ".my.cnf", "apex.key", "service.json", "auth.json", "server.env",
+    ".pgpass", ".my.cnf", ".zsh_history", ".bash_history",
+    "apex.key", "service.json", "auth.json", "server.env",
     "credentials.json", "secrets.json", "secrets.yaml", "secrets.yml",
     "id_rsa", "id_ed25519", "id_ecdsa", "id_dsa", "opencode.json", "opencode.jsonc",
 }
@@ -39,10 +42,12 @@ SECRET_PATH_FRAGMENTS = (
     "/.local/share/keyrings", "/library/keychains", "/etc/shadow", "/private/etc/shadow",
     "/.git/",
 )
-SCRUB_RE = re.compile(
-    r"((?:PASSWORD|PASSWD|SECRET|API[_-]?KEY|TOKEN|PRIVATE[_-]?KEY|AUTH)\w*\s*[=:]\s*)(\S+)",
+SCRUB_KV_RE = re.compile(
+    r"((?:PASSWORD|PASSWD|PASS|SECRET|API[_-]?KEY|TOKEN|PRIVATE[_-]?KEY|AUTH)[A-Za-z0-9_-]*\s*[=:]\s*)(?:\"[^\"]*\"|'[^']*'|\S+)",
     re.I,
 )
+SCRUB_BEARER_RE = re.compile(r"\b(Bearer|Basic|Token)\s+[A-Za-z0-9._~+/=-]+", re.I)
+SCRUB_URL_RE = re.compile(r"([a-zA-Z][a-zA-Z0-9+.-]*://)([^/@\s:]*:[^/@\s]+@)")
 
 
 def is_secret_path(path_str: str) -> bool:
@@ -61,7 +66,10 @@ def is_secret_path(path_str: str) -> bool:
 
 
 def scrub(text: str) -> str:
-    return SCRUB_RE.sub(r"\1[REDACTED]", text)
+    out = SCRUB_URL_RE.sub(r"\1[REDACTED]@", text)
+    out = SCRUB_BEARER_RE.sub(r"\1 [REDACTED]", out)
+    out = SCRUB_KV_RE.sub(r"\1[REDACTED]", out)
+    return out[:300]
 
 
 def detect_mode(path: str, first_line: bytes) -> str:
@@ -88,16 +96,16 @@ def detect_mode(path: str, first_line: bytes) -> str:
 def resolve_validator(mode: str):
     if mode == "sh":
         b = shutil.which("sh", path=PINNED_PATH)
-        return [b, "-n", "--"] if b else None
+        return [b, "-n"] if b else None
     if mode == "bash":
         b = shutil.which("bash", path=PINNED_PATH)
-        return [b, "-n", "--"] if b else None
+        return [b, "-n"] if b else None
     if mode == "zsh":
         b = shutil.which("zsh", path=PINNED_PATH)
-        return [b, "-n", "--"] if b else None
+        return [b, "-n"] if b else None
     if mode == "plist":
         b = shutil.which("plutil", path=PINNED_PATH)
-        return [b, "-lint", "--"] if b else None
+        return [b, "-lint", "-"] if b else None
     return None
 
 
@@ -117,8 +125,19 @@ def main() -> int:
         print("ERROR: Refused option-like or empty path argument", file=sys.stderr)
         return 2
 
+    cwd_real = os.path.realpath(os.getcwd())
     abs_target = os.path.abspath(target)
     real_target = os.path.realpath(abs_target)
+
+    # Strictly confine syntax checks to files inside the active working directory
+    try:
+        in_cwd = os.path.commonpath([cwd_real, real_target]) == cwd_real
+    except ValueError:
+        in_cwd = False
+    if not in_cwd:
+        print("ERROR: Refused path outside current working directory", file=sys.stderr)
+        return 2
+
     if is_secret_path(abs_target) or is_secret_path(real_target):
         print("ERROR: Refused secret/protected file path", file=sys.stderr)
         return 2
@@ -140,7 +159,7 @@ def main() -> int:
             return 2
         with os.fdopen(fd, "rb") as f:
             fd = -1
-            first_line = f.readline(256)
+            data = f.read(MAX_BYTES + 1)
     finally:
         if fd >= 0:
             try:
@@ -148,6 +167,11 @@ def main() -> int:
             except OSError:
                 pass
 
+    if len(data) > MAX_BYTES:
+        print(f"ERROR: File exceeded {MAX_BYTES} bytes during read", file=sys.stderr)
+        return 2
+
+    first_line = data.splitlines()[0] if data else b""
     if not mode:
         mode = detect_mode(abs_target, first_line)
     if not mode:
@@ -161,10 +185,9 @@ def main() -> int:
 
     try:
         r = subprocess.run(
-            cmd + [abs_target],
-            stdin=subprocess.DEVNULL,
+            cmd,
+            input=data,
             capture_output=True,
-            text=True,
             timeout=5,
             env={"PATH": PINNED_PATH},
         )
@@ -176,8 +199,8 @@ def main() -> int:
         print(f"OK ({mode}): {target}")
         return 0
 
-    out = scrub((r.stderr or r.stdout or "syntax error").strip())
-    print(f"SYNTAX ERROR ({mode}): {out}", file=sys.stderr)
+    err_raw = (r.stderr or r.stdout or b"syntax error").decode("utf-8", errors="replace").strip()
+    print(f"SYNTAX ERROR ({mode}): {scrub(err_raw)}", file=sys.stderr)
     return 1
 
 

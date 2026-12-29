@@ -31,10 +31,31 @@ jobs:
           python3 -m json.tool config/system-policies.strict-zdr.json >/dev/null
 
       - name: Run full test suite WITHOUT PyYAML (exercises fallback parser)
-        run: python3 -W error::ResourceWarning -m unittest discover -s tests -v
+        run: python3 -B -W error::ResourceWarning -m unittest discover -s tests -v
 
-      - name: Install PyYAML and re-run full test suite WITH PyYAML
+      - name: Install pinned PyYAML and re-run full test suite WITH PyYAML
         run: |
-          python3 -m pip install --no-cache-dir pyyaml
+          python3 -m pip install --no-cache-dir "pyyaml==6.0.3"
           python3 -c "import yaml; print('PyYAML verified:', yaml.__version__)"
-          REQUIRE_PYYAML=1 python3 -W error::ResourceWarning -m unittest discover -s tests -v
+          REQUIRE_PYYAML=1 python3 -B -W error::ResourceWarning -m unittest discover -s tests -v
+
+      - name: End-to-end root system-hardening.sh --apply, backup-600, isolated execution & --uninstall test
+        run: |
+          sudo ./system-hardening.sh --apply --headless --strict-zdr --allow-skill wrangler --os linux
+          test "$(stat -c '%a' /etc/opencode/opencode.json)" = "644"
+          # Re-apply to verify existing system policy backup gets exact mode 600
+          sudo ./system-hardening.sh --apply --headless --strict-zdr --os linux
+          bak_file="$(ls -1 /etc/opencode/opencode.json.bak-* | head -n 1)"
+          test -n "$bak_file"
+          test "$(stat -c '%a' "$bak_file")" = "600"
+          # Verify every installed /usr/local/sbin/oc-* runs cleanly under pinned system interpreter (zero /usr/bin/env!)
+          for s in /usr/local/sbin/oc-*; do
+            test "$(stat -c '%a' "$s")" = "755"
+            head -n 1 "$s" | grep -qv 'env '
+          done
+          /usr/local/sbin/oc-syntax-check install.sh
+          /usr/local/sbin/oc-injection-scan docs/OPTIONAL_SKILLS.md
+          sudo ./system-hardening.sh --uninstall --os linux
+          test ! -e /etc/opencode/opencode.json
+          test ! -e /usr/local/sbin/oc-syntax-check
+          test ! -e /usr/local/sbin/oc-injection-scan

@@ -98,6 +98,66 @@ permissions:
     resource: "*>*"
     effect: deny
   - action: shell
+    resource: "ls /Users*"
+    effect: deny
+  - action: shell
+    resource: "ls * /Users*"
+    effect: deny
+  - action: shell
+    resource: "ls /home*"
+    effect: deny
+  - action: shell
+    resource: "ls * /home*"
+    effect: deny
+  - action: shell
+    resource: "ls /etc*"
+    effect: deny
+  - action: shell
+    resource: "ls * /etc*"
+    effect: deny
+  - action: shell
+    resource: "ls ~*"
+    effect: deny
+  - action: shell
+    resource: "ls * ~*"
+    effect: deny
+  - action: shell
+    resource: "ls *$HOME*"
+    effect: deny
+  - action: shell
+    resource: "ls *../*"
+    effect: deny
+  - action: shell
+    resource: "stat /Users*"
+    effect: deny
+  - action: shell
+    resource: "stat * /Users*"
+    effect: deny
+  - action: shell
+    resource: "stat /home*"
+    effect: deny
+  - action: shell
+    resource: "stat * /home*"
+    effect: deny
+  - action: shell
+    resource: "stat /etc*"
+    effect: deny
+  - action: shell
+    resource: "stat * /etc*"
+    effect: deny
+  - action: shell
+    resource: "stat ~*"
+    effect: deny
+  - action: shell
+    resource: "stat * ~*"
+    effect: deny
+  - action: shell
+    resource: "stat *$HOME*"
+    effect: deny
+  - action: shell
+    resource: "stat *../*"
+    effect: deny
+  - action: shell
     resource: "git diff *--output*"
     effect: deny
   - action: shell

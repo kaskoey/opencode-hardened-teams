@@ -164,7 +164,7 @@ if [[ ${#EXTRA_SKILLS[@]} -gt 0 ]]; then
   EXTRA_SKILLS_CSV="$(IFS=,; echo "${EXTRA_SKILLS[*]}")"
 fi
 python3 - "$SCRIPT_DIR/config/opencode.template.json" "$TARGET_DIR/opencode.json" "$HOME" "$CHROME_PATH" "$HEADLESS" "$WITH_CONTEXT7" "$SCRIPT_PREFIX" "$STRICT_ZDR" "$EXTRA_SKILLS_CSV" <<'PY'
-import json, os, pathlib, sys
+import json, os, pathlib, sys, tempfile
 
 tpl_path, out_path, home, chrome, headless_flag, ctx7_flag, script_prefix, strict_zdr_flag, extra_skills_csv = sys.argv[1:10]
 headless = headless_flag == "1"
@@ -232,12 +232,21 @@ if strict_zdr:
         if not (pol.get("action") == "provider.use" and pol.get("resource") == "opencode")
     ]
 
-# Atomic write with 0600 permissions (no world-readable umask window)
-tmp_out = out_path + ".tmp"
-fd = os.open(tmp_out, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-with os.fdopen(fd, "w", encoding="utf-8") as f:
-    f.write(json.dumps(cfg, indent=2, ensure_ascii=False) + "\n")
-os.replace(tmp_out, out_path)
+# Atomic write via O_EXCL + O_NOFOLLOW NamedTemporaryFile (0600, no predictable .tmp race)
+tmp_out = None
+try:
+    with tempfile.NamedTemporaryFile(
+        mode="w", encoding="utf-8", dir=os.path.dirname(out_path),
+        prefix="opencode.json.", suffix=".tmp", delete=False,
+    ) as f:
+        tmp_out = f.name
+        os.chmod(tmp_out, 0o600)
+        f.write(json.dumps(cfg, indent=2, ensure_ascii=False) + "\n")
+    os.replace(tmp_out, out_path)
+    tmp_out = None
+finally:
+    if tmp_out and os.path.exists(tmp_out):
+        os.unlink(tmp_out)
 PY
 echo "[OK] Rendered ${TARGET_DIR}/opencode.json (atomic 0600)"
 

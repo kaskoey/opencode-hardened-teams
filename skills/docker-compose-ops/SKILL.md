@@ -10,7 +10,7 @@ Before changing or judging any Compose stack, run the bundled read-only auditor 
 ```bash
 __SCRIPT_PREFIX__/oc-docker-audit <stack_dir_or_compose.yaml>
 ```
-Also run `docker compose config -q` to validate merged YAML syntax before any `up -d`.
+Also run `docker compose --env-file /dev/null -f <compose.yaml> config --no-interpolate -q` (never bare `config -q`, which can echo interpolated `.env` secrets on syntax errors) before any `up -d`.
 
 ## 2. High-Impact Safety & Data-Loss Guards
 - **Never wipe state blindly:** NEVER run `docker compose down -v`, `docker volume rm`, or `docker system prune -af --volumes` unless explicitly requested after showing `docker system df` and stating exact blast radius.
@@ -22,10 +22,10 @@ Also run `docker compose config -q` to validate merged YAML syntax before any `u
 - **VPN shared netns (`network_mode: service:gluetun`):** All published `ports:` belong on the parent (`gluetun`), NEVER on child containers (`qbittorrent`). Whenever `gluetun` is recreated/upgraded, dependent `service:gluetun` containers lose their network namespace and MUST be recreated too (`docker compose up -d --force-recreate <child>`).
 - **Stateful databases (Postgres/Valkey/MariaDB):** Keep version/digest pins (`postgres:14-vectorchord...@sha256:...`); NEVER blindly bump major DB versions or switch `:latest` without checking upstream migration notes and verifying a backup exists.
 - **`/etc/docker/daemon.json` log rotation:** ALWAYS inspect and **merge** existing `/etc/docker/daemon.json` keys — NEVER overwrite it blindly! Use `max-size` + `max-file` either globally in `daemon.json` or per-service `logging:`.
-- **Least privilege, env precedence & exposure:** Mount `/var/run/docker.sock` as `:ro` wherever write access is unnecessary; avoid `privileged: true` unless required; prefer `127.0.0.1:<port>` for admin UIs only meant for local/reverse-proxy access; keep secrets in `.env` (`${VAR}`) instead of literal strings in `compose.yaml` (remember: `environment:` silently overrides `env_file:`!).
+- **Least privilege, env precedence & exposure:** NEVER mount `/var/run/docker.sock` directly (even `:ro` does NOT restrict Docker API writes over a Unix socket and still grants host root!) — use an API-filtering socket proxy (e.g., `docker-socket-proxy` with `POST=0`); avoid `privileged: true`, `pid: host`, `ipc: host`, `cgroup: host`, and `network_mode: host` (exposes host `127.0.0.1` services); prefer `127.0.0.1:<port>` for local/reverse-proxy UIs; keep secrets in `.env` (`${VAR}`) instead of literal strings in `compose.yaml` (remember: `environment:` silently overrides `env_file:`!).
 
 ## 4. Safe Upgrade Workflow
-1. Read-only check: `__SCRIPT_PREFIX__/oc-docker-audit <dir>` + `docker compose config -q`.
+1. Read-only check: `__SCRIPT_PREFIX__/oc-docker-audit <dir>` + `docker compose --env-file /dev/null -f <compose.yaml> config --no-interpolate -q`.
 2. Backup: `cp compose.yaml compose.yaml.bak` (plus DB dump reminder for major database/app version bumps).
 3. Apply: `docker compose pull` -> `docker compose up -d` (recreate dependent `network_mode: service:*` children if parent changed).
 4. Verify: `docker ps -a` (healthy), `docker logs --tail 40 <service>`, zero restart loops.

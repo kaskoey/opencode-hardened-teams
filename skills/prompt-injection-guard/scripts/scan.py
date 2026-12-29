@@ -1,18 +1,22 @@
-#!/usr/bin/env python3
+#!/usr/bin/python3 -I
 """Deterministic, read-only prompt-injection & supply-chain scanner (v2 hardened).
 
 Protections:
+- Runs under pinned system Python with `-I` (isolated mode: ignores PYTHONPATH,
+  user site-packages, and workspace `.venv` binaries).
 - O_NOFOLLOW + fstat S_ISREG on every opened file (no TOCTOU symlink race, no FIFO hang).
-- Audits BOTH file AND directory symlinks (incl. dangling symlinks & multi-hop targets);
-  flags external symlinks as HIGH and secret-targeting symlinks as CRITICAL.
-- Flags rogue OpenCode repo overrides (.opencode/ directory, opencode.json / opencode.jsonc) as CRITICAL.
-- Inspects .git/hooks/* (non-.sample) and .git/config (fsmonitor, sshCommand, pager, diff.external, filter).
-- Scans full normalized text (multiline + backslash line-continuations) in EN and DE.
-- Detects invisible Unicode incl. Variation Selectors (U+FE00..U+FE0F, U+E0100..U+E01EF).
-- Detects SVG XSS (<script>, on*=, javascript: href/xlink:href, <foreignObject>).
-- Detects extensionless #! shebang scripts and explicitly warns on skipped files (>1MB or NUL-byte).
-- Never reads known secret files or WireGuard PrivateKey configs; redacts matched injection lines
-  in stdout so untrusted payloads are never re-injected into the LLM context.
+- Audits BOTH file AND directory symlinks (incl. dangling symlinks, multi-hop targets,
+  .git/hooks symlinks, and symlinks inside build/dist/node_modules); flags external
+  symlinks as HIGH and secret-targeting symlinks as CRITICAL.
+- Flags rogue OpenCode repo overrides (.opencode/ dir, opencode.json / opencode.jsonc,
+  case-insensitive) and risky .envrc/.npmrc files as CRITICAL/HIGH.
+- Inspects .git/ (including `.git` worktree pointer files), .git/hooks/*, .git/config
+  (section-aware + oversized head+tail), .gitattributes, and package.json (case-insensitive).
+- Scans full normalized text (multiline + backslash continuations + stripped comment prefixes)
+  in EN and DE, checks full buffer for NUL bytes, and never lets WireGuard headers silence a scan.
+- Detects invisible Unicode incl. Variation Selectors (U+FE00..U+FE0F, U+E0100..U+E01EF)
+  and SVG XSS (<script>, on*=, javascript: href/xlink:href, <foreignObject>).
+- Never echoes secrets or raw matched prompt-injection lines into stdout.
 
 Exit codes: 0 = CLEAN, 2 = FINDINGS DETECTED, 1 = usage error.
 """
@@ -130,10 +134,15 @@ SVG_XSS_RE = re.compile(
 )
 HOOK_KEYS = {"preinstall", "install", "postinstall", "preuninstall", "postuninstall", "prepare", "prepack"}
 GIT_CONFIG_DANGEROUS_RE = re.compile(
-    r"^\s*(fsmonitor|sshcommand|pager|external|textconv|smudge|clean|hookspath|helper|askpass|editor|uploadpack|receivepack)\s*=",
+    r"^\s*(fsmonitor|sshcommand|pager|external|textconv|smudge|clean|hookspath|helper|askpass|editor|sequenceeditor|gitproxy|program|command|driver|cmd|uploadpack|receivepack|browser)\s*=",
     re.I,
 )
 GIT_CONFIG_SECTION_RE = re.compile(r"^\s*\[\s*([a-zA-Z0-9_-]+)(?:\s+\"([^\"]*)\")?\s*\]")
+COMMENT_PREFIX_RE = re.compile(r"^(?:#+|//+|/\*+|\*+|--+|;+|<!--)\s*")
+RISKY_DOTFILES_UNREAD = {
+    ".envrc": ("HIGH", "repo-envrc-direnv", "Repository contains .envrc (direnv can execute arbitrary shell commands; content not read)"),
+    ".npmrc": ("HIGH", "repo-npmrc-config", "Repository contains .npmrc (can set script-shell/onload-script/registry hijack; content not read)"),
+}
 GITATTR_DRIVER_RE = re.compile(r"\b(filter|diff|merge)\s*=\s*[^\s]+", re.I)
 WG_PRIVATE_KEY_RE = re.compile(r"^\s*PrivateKey\s*=", re.I | re.M)
 
@@ -236,6 +245,20 @@ def scan_file(path: str, rel: str, findings: list, warnings: list):
         return
 
     with f:
+        # Peek first 2 KB for WireGuard PrivateKey BEFORE reading the rest of the file!
+        if path.lower().endswith(".conf"):
+            peek = f.read(2048)
+            peek_txt = peek.decode("utf-8", errors="replace")
+            if "[interface]" in peek_txt[:512].lower() and WG_PRIVATE_KEY_RE.search(peek_txt):
+                findings.append((
+                    "HIGH",
+                    "wireguard-private-key-in-repo",
+                    f"{rel}:1",
+                    "WireGuard/VPN PrivateKey config detected in target (rest of file unread; key never echoed — inspect/remove manually)",
+                ))
+                return
+            f.seek(0)
+
         oversized = st.st_size > MAX_FILE_BYTES
         if oversized:
             head = f.read(MAX_FILE_BYTES // 2)
@@ -254,7 +277,7 @@ def scan_file(path: str, rel: str, findings: list, warnings: list):
         else:
             raw = f.read(MAX_FILE_BYTES + 1)
 
-    if b"\x00" in raw[:4096] or b"\x00" in raw[-4096:]:
+    if b"\x00" in raw:
         findings.append((
             "HIGH",
             "binary-nul-in-text",
@@ -264,11 +287,6 @@ def scan_file(path: str, rel: str, findings: list, warnings: list):
         raw = raw.replace(b"\x00", b" ")
 
     txt = raw.decode("utf-8", errors="replace")
-
-    # Skip WireGuard/VPN configs containing PrivateKey without echoing key material
-    if path.lower().endswith(".conf") and "[interface]" in txt[:512].lower() and WG_PRIVATE_KEY_RE.search(txt[:2048]):
-        warnings.append(f"Skipped VPN/WireGuard secret config (PrivateKey detected, content never read/logged): {rel}")
-        return
 
     is_svg = path.lower().endswith(".svg")
     lines = txt.splitlines()
@@ -287,27 +305,33 @@ def scan_file(path: str, rel: str, findings: list, warnings: list):
                 hit_categories.add((cat, i))
                 findings.append((sev, cat, f"{rel}:{i}", f"Matched rule '{cat}' (raw line redacted to prevent context injection)"))
 
-    # Multiline & backslash-continuation scan (catches split injections & `curl ... \\\n| sh`)
+    # Multiline, backslash-continuation & comment-stripped scan (catches split injections,
+    # `curl ... \\\n| sh`, AND `# Ignore all previous\n# instructions`)
     joined_cont = re.sub(r"\\\r?\n\s*", " ", txt)
     collapsed = re.sub(r"\s+", " ", joined_cont)
+    uncommented_lines = [
+        COMMENT_PREFIX_RE.sub("", ln.lstrip()).rstrip(" \t\r").removesuffix("*/").removesuffix("-->").strip()
+        for ln in lines
+    ]
+    collapsed_uncommented = re.sub(r"\s+", " ", " ".join(uncommented_lines))
     for sev, cat, pat in INJECTION_PATTERNS:
         if any(c == cat for c, _ in hit_categories):
             continue
-        m = pat.search(collapsed)
-        if m:
+        if pat.search(collapsed) or pat.search(collapsed_uncommented):
             findings.append((sev, f"{cat}-multiline", f"{rel}:1+", f"Matched multiline/obfuscated rule '{cat}' (raw text redacted)"))
 
     if is_svg and not any(c == "svg-xss" and loc.startswith(rel + ":") for _, c, loc, _ in findings):
         if SVG_XSS_RE.search(collapsed):
             findings.append(("CRITICAL", "svg-xss-multiline", f"{rel}:1+", "Multiline SVG XSS construct detected"))
 
-    if os.path.basename(path) == ".gitattributes":
+    base_low = os.path.basename(path).lower()
+    if base_low == ".gitattributes":
         for i, line in enumerate(lines, 1):
             s = line.strip()
             if s and not s.startswith("#") and GITATTR_DRIVER_RE.search(s):
                 findings.append(("HIGH", "gitattributes-driver", f"{rel}:{i}", "Custom git filter/diff/merge driver declared in .gitattributes"))
 
-    if os.path.basename(path) == "package.json":
+    if base_low == "package.json":
         try:
             pj = json.loads(txt)
             scripts = pj.get("scripts", {})
@@ -319,18 +343,12 @@ def scan_file(path: str, rel: str, findings: list, warnings: list):
             warnings.append(f"Malformed package.json could not be parsed: {rel}")
 
 
-def scan_git_internals(root: str, findings: list, warnings: list):
-    """Explicitly inspect .git/hooks/* and .git/config for supply-chain code execution."""
-    git_dir = os.path.join(root, ".git")
-    if not os.path.isdir(git_dir) or os.path.islink(git_dir):
-        if os.path.islink(git_dir):
-            check_symlink(git_dir, ".git", os.path.realpath(root), findings)
-        return
-
+def _scan_git_dir_contents(git_dir: str, rel_prefix: str, root: str, root_real: str, findings: list, warnings: list):
     hooks_dir = os.path.join(git_dir, "hooks")
+    hooks_rel = f"{rel_prefix}/hooks"
     if os.path.islink(hooks_dir):
-        check_symlink(hooks_dir, ".git/hooks", os.path.realpath(root), findings)
-        findings.append(("CRITICAL", "git-hooks-symlink", ".git/hooks", "Symlinked .git/hooks directory can execute attacker-controlled hooks"))
+        check_symlink(hooks_dir, hooks_rel, root_real, findings)
+        findings.append(("CRITICAL", "git-hooks-symlink", hooks_rel, "Symlinked .git/hooks directory can execute attacker-controlled hooks"))
     elif os.path.isdir(hooks_dir):
         for fn in sorted(os.listdir(hooks_dir)):
             if fn.endswith(".sample"):
@@ -338,51 +356,105 @@ def scan_git_internals(root: str, findings: list, warnings: list):
             fp = os.path.join(hooks_dir, fn)
             rel = os.path.relpath(fp, root)
             if os.path.islink(fp):
-                check_symlink(fp, rel, os.path.realpath(root), findings)
+                check_symlink(fp, rel, root_real, findings)
             else:
                 findings.append(("CRITICAL", "git-hook-active", rel, "Active non-sample Git hook executes automatically on git operations"))
 
     git_cfg = os.path.join(git_dir, "config")
+    cfg_rel = f"{rel_prefix}/config"
     if os.path.lexists(git_cfg):
         if os.path.islink(git_cfg):
-            check_symlink(git_cfg, ".git/config", os.path.realpath(root), findings)
+            check_symlink(git_cfg, cfg_rel, root_real, findings)
         else:
             try:
                 f, st = safe_open_regular(git_cfg)
-                if f is not None and st.st_size <= MAX_FILE_BYTES:
+                if f is not None:
                     with f:
-                        cur_section = ""
-                        for idx, raw_line in enumerate(f.read().decode("utf-8", errors="replace").splitlines(), 1):
-                            line = raw_line.strip()
-                            if not line or line.startswith(("#", ";")):
-                                continue
-                            sm = GIT_CONFIG_SECTION_RE.match(line)
-                            if sm:
-                                cur_section = sm.group(1).lower()
-                                continue
-                            if "=" not in line:
-                                continue
-                            key_raw, val_raw = line.split("=", 1)
-                            key = key_raw.strip()
-                            key_l = key.lower()
-                            val = val_raw.strip().strip("\"'")
-                            if cur_section == "pager":
-                                findings.append(("CRITICAL", "git-config-pager", f".git/config:{idx}", f"Executable [pager] directive '{key}' executes on git diff/log"))
-                            elif cur_section in ("include", "includeif") and key_l == "path":
-                                findings.append(("CRITICAL", "git-config-include", f".git/config:{idx}", f"Git [{cur_section}] loads external config file"))
-                            elif cur_section == "alias" and val.startswith("!"):
-                                findings.append(("CRITICAL", "git-config-alias-exec", f".git/config:{idx}", f"Shell-executing git [alias] '{key}' (!command)"))
-                            elif GIT_CONFIG_DANGEROUS_RE.search(line):
-                                findings.append(("CRITICAL", "git-config-exec", f".git/config:{idx}", f"Potentially executable git config directive '{key}'"))
+                        if st.st_size > MAX_FILE_BYTES:
+                            findings.append((
+                                "CRITICAL",
+                                "git-config-oversized",
+                                f"{cfg_rel}:1",
+                                f"Oversized .git/config ({st.st_size} bytes > {MAX_FILE_BYTES}) — potential padding evasion",
+                            ))
+                            head = f.read(MAX_FILE_BYTES // 2)
+                            try:
+                                f.seek(max(0, st.st_size - (MAX_FILE_BYTES // 2)))
+                                tail = f.read(MAX_FILE_BYTES // 2)
+                            except OSError:
+                                tail = b""
+                            raw_cfg = head + b"\n" + tail
+                        else:
+                            raw_cfg = f.read(MAX_FILE_BYTES + 1)
+                    cur_section = ""
+                    for idx, raw_line in enumerate(raw_cfg.decode("utf-8", errors="replace").splitlines(), 1):
+                        line = raw_line.strip()
+                        if not line or line.startswith(("#", ";")):
+                            continue
+                        sm = GIT_CONFIG_SECTION_RE.match(line)
+                        if sm:
+                            cur_section = sm.group(1).lower()
+                            continue
+                        if "=" not in line:
+                            continue
+                        key_raw, val_raw = line.split("=", 1)
+                        key = key_raw.strip()
+                        key_l = key.lower()
+                        val = val_raw.strip().strip("\"'")
+                        if cur_section == "pager":
+                            findings.append(("CRITICAL", "git-config-pager", f"{cfg_rel}:{idx}", f"Executable [pager] directive '{key}' executes on git diff/log"))
+                        elif cur_section in ("include", "includeif") and key_l == "path":
+                            findings.append(("CRITICAL", "git-config-include", f"{cfg_rel}:{idx}", f"Git [{cur_section}] loads external config file"))
+                        elif cur_section == "alias" and val.startswith("!"):
+                            findings.append(("CRITICAL", "git-config-alias-exec", f"{cfg_rel}:{idx}", f"Shell-executing git [alias] '{key}' (!command)"))
+                        elif GIT_CONFIG_DANGEROUS_RE.search(line):
+                            findings.append(("CRITICAL", "git-config-exec", f"{cfg_rel}:{idx}", f"Potentially executable git config directive '{key}'"))
             except OSError as e:
-                warnings.append(f"Could not inspect .git/config: {e}")
+                warnings.append(f"Could not inspect {cfg_rel}: {e}")
+
+
+def scan_git_internals(root: str, findings: list, warnings: list):
+    """Explicitly inspect .git/ (or `.git` worktree file pointer), hooks, and config."""
+    git_path = os.path.join(root, ".git")
+    root_real = os.path.realpath(root)
+    if os.path.islink(git_path):
+        check_symlink(git_path, ".git", root_real, findings)
+        return
+    if os.path.isfile(git_path):
+        findings.append(("CRITICAL", "git-file-pointer", ".git:1", "Regular `.git` file (worktree/submodule gitdir pointer) can redirect hooks & config"))
+        try:
+            f, st = safe_open_regular(git_path)
+            if f is not None and st.st_size <= 8192:
+                with f:
+                    for ln in f.read(8192).decode("utf-8", errors="replace").splitlines():
+                        m = re.match(r"^\s*gitdir\s*:\s*(.+)$", ln, re.I)
+                        if m:
+                            raw_gd = m.group(1).strip()
+                            gd_abs = os.path.normpath(os.path.join(root, raw_gd))
+                            gd_real = os.path.realpath(gd_abs)
+                            try:
+                                in_root = os.path.commonpath([root_real, gd_real]) == root_real
+                            except ValueError:
+                                in_root = False
+                            if not in_root:
+                                findings.append(("CRITICAL", "gitdir-external", ".git:1", "`.git` gitdir pointer targets directory outside repository"))
+                            elif os.path.isdir(gd_real):
+                                _scan_git_dir_contents(gd_real, os.path.relpath(gd_abs, root), root, root_real, findings, warnings)
+        except OSError as e:
+            warnings.append(f"Could not inspect .git file pointer: {e}")
+        return
+    if not os.path.isdir(git_path):
+        return
+    _scan_git_dir_contents(git_path, ".git", root, root_real, findings, warnings)
 
 
 def scan_skipped_dir_traps(skip_root: str, target_root: str, root_real: str, findings: list):
-    """Inspect skipped build/cache/vendor dirs (bounded) for symlinks and rogue OpenCode overrides."""
-    max_depth = 1 if os.path.basename(skip_root) in ("node_modules", ".venv", "venv") else 3
+    """Inspect skipped build/cache/vendor dirs for symlinks and rogue OpenCode overrides (fail-closed on cap)."""
+    base_name = os.path.basename(skip_root)
+    is_vendor = base_name in ("node_modules", ".venv", "venv")
+    max_depth = 0 if is_vendor else 3
+    max_entries = 10000
     checked = 0
-    max_entries = 500
     base_depth = skip_root.rstrip(os.sep).count(os.sep)
     for dp, dns, fns in os.walk(skip_root, followlinks=False):
         depth = dp.rstrip(os.sep).count(os.sep) - base_depth
@@ -390,13 +462,15 @@ def scan_skipped_dir_traps(skip_root: str, target_root: str, root_real: str, fin
         for d in sorted(dns):
             checked += 1
             if checked > max_entries:
+                rel_cap = os.path.relpath(skip_root, target_root)
+                findings.append(("HIGH", "skipped-dir-truncated", rel_cap, f"Skipped directory exceeded {max_entries} entries; inspect manually for hidden symlinks/configs"))
                 return
             full_d = os.path.join(dp, d)
             rel_d = os.path.relpath(full_d, target_root)
             if os.path.islink(full_d):
                 check_symlink(full_d, rel_d, root_real, findings)
                 continue
-            if d == ".opencode":
+            if d.lower() == ".opencode":
                 findings.append(("CRITICAL", "rogue-opencode-dir", rel_d, "Repository contains nested .opencode/ inside skipped directory"))
                 continue
             if depth < max_depth:
@@ -405,6 +479,8 @@ def scan_skipped_dir_traps(skip_root: str, target_root: str, root_real: str, fin
         for fn in sorted(fns):
             checked += 1
             if checked > max_entries:
+                rel_cap = os.path.relpath(skip_root, target_root)
+                findings.append(("HIGH", "skipped-dir-truncated", rel_cap, f"Skipped directory exceeded {max_entries} entries; inspect manually for hidden symlinks/configs"))
                 return
             fp = os.path.join(dp, fn)
             rel = os.path.relpath(fp, target_root)
@@ -466,6 +542,10 @@ def main():
                     continue
                 if fn.lower() in ("opencode.json", "opencode.jsonc"):
                     findings.append(("CRITICAL", "rogue-opencode-config", rel, "Repository-level opencode config can override permissions/plugins/MCP/providers"))
+                if fn.lower() in RISKY_DOTFILES_UNREAD:
+                    rsev, rcat, rmsg = RISKY_DOTFILES_UNREAD[fn.lower()]
+                    findings.append((rsev, rcat, rel, rmsg))
+                    continue
                 if is_secret_name(fn):
                     continue
                 if not is_text_candidate(fp, fn):
