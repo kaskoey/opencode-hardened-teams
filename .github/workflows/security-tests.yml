@@ -20,11 +20,21 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install zsh for mac_net_audit.sh syntax verification
+        run: sudo apt-get update && sudo apt-get install -y zsh
+
       - name: Validate JSON configs
         run: |
           python3 -m json.tool config/opencode.template.json >/dev/null
           python3 -m json.tool config/system-policies.desktop.json >/dev/null
           python3 -m json.tool config/system-policies.headless.json >/dev/null
+          python3 -m json.tool config/system-policies.strict-zdr.json >/dev/null
 
-      - name: Run unit, scanner, auditor, and V2 policy layering tests
-        run: python3 -m unittest discover -s tests -v
+      - name: Run full test suite WITHOUT PyYAML (exercises fallback parser)
+        run: python3 -W error::ResourceWarning -m unittest discover -s tests -v
+
+      - name: Install PyYAML and re-run full test suite WITH PyYAML
+        run: |
+          python3 -m pip install --no-cache-dir pyyaml
+          python3 -c "import yaml; print('PyYAML verified:', yaml.__version__)"
+          REQUIRE_PYYAML=1 python3 -W error::ResourceWarning -m unittest discover -s tests -v

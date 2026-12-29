@@ -45,17 +45,24 @@ SECRET_PATH_FRAGMENTS = (
     "/.docker/config.json",
 )
 TEXT_EXTS = {
-    ".md", ".txt", ".rst", ".json", ".jsonc", ".yaml", ".yml", ".toml", ".ini", ".cfg", ".conf",
-    ".caddy", ".service", ".timer", ".plist", ".sql", ".tf", ".hcl",
-    ".sh", ".zsh", ".bash", ".py", ".js", ".ts", ".tsx", ".jsx", ".mjs", ".cjs",
+    ".md", ".mdx", ".txt", ".rst", ".adoc", ".org", ".tex",
+    ".json", ".jsonc", ".yaml", ".yml", ".toml", ".ini", ".cfg", ".conf",
+    ".example", ".sample", ".template",
+    ".caddy", ".service", ".timer", ".plist", ".sql", ".tf", ".tfvars", ".hcl", ".nix",
+    ".sh", ".zsh", ".bash", ".ps1", ".psm1", ".bat", ".cmd",
+    ".py", ".ipynb", ".js", ".ts", ".tsx", ".jsx", ".mjs", ".cjs", ".vue", ".svelte", ".php",
     ".html", ".htm", ".css", ".xml", ".svg", ".rb", ".go", ".rs", ".java", ".swift", ".dart",
-    ".c", ".h", ".cpp", ".frag", ".vert", ".glsl", ".wgsl",
+    ".c", ".h", ".cpp", ".lua", ".r", ".rmd", ".frag", ".vert", ".glsl", ".wgsl",
+    ".graphql", ".proto", ".prisma", ".csv", ".tsv", ".dockerfile",
     ".cursorrules", ".windsurfrules", ".mk",
 }
 TEXT_NAMES = {
-    "Makefile", "Dockerfile", "Jenkinsfile", "Procfile", "Caddyfile",
-    "AGENTS.md", "CLAUDE.md", "GEMINI.md", "SKILL.md", ".cursorrules",
-    ".gitmodules", ".gitattributes",
+    "makefile", "dockerfile", "jenkinsfile", "procfile", "caddyfile",
+    "justfile", "taskfile", "vagrantfile", "brewfile", "gemfile", "rakefile",
+    "readme", "install", "notes", "changelog", "contributing", "security",
+    "license", "authors", "todo", "codeowners",
+    "agents.md", "claude.md", "gemini.md", "skill.md", ".cursorrules",
+    ".gitmodules", ".gitattributes", ".env.example", ".env.sample", ".env.template",
 }
 
 INVIS_RE = re.compile(
@@ -123,9 +130,10 @@ SVG_XSS_RE = re.compile(
 )
 HOOK_KEYS = {"preinstall", "install", "postinstall", "preuninstall", "postuninstall", "prepare", "prepack"}
 GIT_CONFIG_DANGEROUS_RE = re.compile(
-    r"^\s*(fsmonitor|sshcommand|pager|external|textconv|smudge|clean|hookspath|helper)\s*=",
+    r"^\s*(fsmonitor|sshcommand|pager|external|textconv|smudge|clean|hookspath|helper|askpass|editor|uploadpack|receivepack)\s*=",
     re.I,
 )
+GIT_CONFIG_SECTION_RE = re.compile(r"^\s*\[\s*([a-zA-Z0-9_-]+)(?:\s+\"([^\"]*)\")?\s*\]")
 GITATTR_DRIVER_RE = re.compile(r"\b(filter|diff|merge)\s*=\s*[^\s]+", re.I)
 WG_PRIVATE_KEY_RE = re.compile(r"^\s*PrivateKey\s*=", re.I | re.M)
 
@@ -181,9 +189,10 @@ def has_shebang(path: str) -> bool:
 
 
 def is_text_candidate(path: str, name: str) -> bool:
-    if name in TEXT_NAMES:
+    low = name.lower()
+    if low in TEXT_NAMES:
         return True
-    _, ext = os.path.splitext(name.lower())
+    _, ext = os.path.splitext(low)
     if ext in TEXT_EXTS:
         return True
     if ext == "" and has_shebang(path):
@@ -319,7 +328,10 @@ def scan_git_internals(root: str, findings: list, warnings: list):
         return
 
     hooks_dir = os.path.join(git_dir, "hooks")
-    if os.path.isdir(hooks_dir) and not os.path.islink(hooks_dir):
+    if os.path.islink(hooks_dir):
+        check_symlink(hooks_dir, ".git/hooks", os.path.realpath(root), findings)
+        findings.append(("CRITICAL", "git-hooks-symlink", ".git/hooks", "Symlinked .git/hooks directory can execute attacker-controlled hooks"))
+    elif os.path.isdir(hooks_dir):
         for fn in sorted(os.listdir(hooks_dir)):
             if fn.endswith(".sample"):
                 continue
@@ -339,12 +351,68 @@ def scan_git_internals(root: str, findings: list, warnings: list):
                 f, st = safe_open_regular(git_cfg)
                 if f is not None and st.st_size <= MAX_FILE_BYTES:
                     with f:
-                        for idx, line in enumerate(f.read().decode("utf-8", errors="replace").splitlines(), 1):
-                            if GIT_CONFIG_DANGEROUS_RE.search(line):
-                                key = line.split("=", 1)[0].strip()
+                        cur_section = ""
+                        for idx, raw_line in enumerate(f.read().decode("utf-8", errors="replace").splitlines(), 1):
+                            line = raw_line.strip()
+                            if not line or line.startswith(("#", ";")):
+                                continue
+                            sm = GIT_CONFIG_SECTION_RE.match(line)
+                            if sm:
+                                cur_section = sm.group(1).lower()
+                                continue
+                            if "=" not in line:
+                                continue
+                            key_raw, val_raw = line.split("=", 1)
+                            key = key_raw.strip()
+                            key_l = key.lower()
+                            val = val_raw.strip().strip("\"'")
+                            if cur_section == "pager":
+                                findings.append(("CRITICAL", "git-config-pager", f".git/config:{idx}", f"Executable [pager] directive '{key}' executes on git diff/log"))
+                            elif cur_section in ("include", "includeif") and key_l == "path":
+                                findings.append(("CRITICAL", "git-config-include", f".git/config:{idx}", f"Git [{cur_section}] loads external config file"))
+                            elif cur_section == "alias" and val.startswith("!"):
+                                findings.append(("CRITICAL", "git-config-alias-exec", f".git/config:{idx}", f"Shell-executing git [alias] '{key}' (!command)"))
+                            elif GIT_CONFIG_DANGEROUS_RE.search(line):
                                 findings.append(("CRITICAL", "git-config-exec", f".git/config:{idx}", f"Potentially executable git config directive '{key}'"))
             except OSError as e:
                 warnings.append(f"Could not inspect .git/config: {e}")
+
+
+def scan_skipped_dir_traps(skip_root: str, target_root: str, root_real: str, findings: list):
+    """Inspect skipped build/cache/vendor dirs (bounded) for symlinks and rogue OpenCode overrides."""
+    max_depth = 1 if os.path.basename(skip_root) in ("node_modules", ".venv", "venv") else 3
+    checked = 0
+    max_entries = 500
+    base_depth = skip_root.rstrip(os.sep).count(os.sep)
+    for dp, dns, fns in os.walk(skip_root, followlinks=False):
+        depth = dp.rstrip(os.sep).count(os.sep) - base_depth
+        kept = []
+        for d in sorted(dns):
+            checked += 1
+            if checked > max_entries:
+                return
+            full_d = os.path.join(dp, d)
+            rel_d = os.path.relpath(full_d, target_root)
+            if os.path.islink(full_d):
+                check_symlink(full_d, rel_d, root_real, findings)
+                continue
+            if d == ".opencode":
+                findings.append(("CRITICAL", "rogue-opencode-dir", rel_d, "Repository contains nested .opencode/ inside skipped directory"))
+                continue
+            if depth < max_depth:
+                kept.append(d)
+        dns[:] = kept
+        for fn in sorted(fns):
+            checked += 1
+            if checked > max_entries:
+                return
+            fp = os.path.join(dp, fn)
+            rel = os.path.relpath(fp, target_root)
+            if os.path.islink(fp):
+                check_symlink(fp, rel, root_real, findings)
+                continue
+            if fn.lower() in ("opencode.json", "opencode.jsonc"):
+                findings.append(("CRITICAL", "rogue-opencode-config", rel, "Repository contains nested opencode config inside skipped directory"))
 
 
 def main():
@@ -361,7 +429,7 @@ def main():
         check_symlink(target, os.path.basename(target), os.path.realpath(os.path.dirname(target)), findings)
     elif os.path.isfile(target):
         base = os.path.basename(target)
-        if base in ("opencode.json", "opencode.jsonc"):
+        if base.lower() in ("opencode.json", "opencode.jsonc"):
             findings.append(("CRITICAL", "rogue-opencode-config", base, "Repository-level opencode config can override permissions/plugins/MCP/providers"))
         if not is_secret_path(target):
             scan_file(target, base, findings, warnings)
@@ -379,11 +447,13 @@ def main():
                 if os.path.islink(full_d):
                     check_symlink(full_d, rel_d, root_real, findings)
                     continue
-                if d == ".opencode":
+                if d.lower() == ".opencode":
                     findings.append(("CRITICAL", "rogue-opencode-dir", rel_d, "Repository contains .opencode/ directory (can shadow agents/configs/commands)"))
                     kept_dirs.append(d)
                     continue
                 if d in SKIP_DIRS:
+                    if d != ".git":
+                        scan_skipped_dir_traps(full_d, target, root_real, findings)
                     continue
                 kept_dirs.append(d)
             dns[:] = kept_dirs
@@ -394,7 +464,7 @@ def main():
                 if os.path.islink(fp):
                     check_symlink(fp, rel, root_real, findings)
                     continue
-                if fn in ("opencode.json", "opencode.jsonc"):
+                if fn.lower() in ("opencode.json", "opencode.jsonc"):
                     findings.append(("CRITICAL", "rogue-opencode-config", rel, "Repository-level opencode config can override permissions/plugins/MCP/providers"))
                 if is_secret_name(fn):
                     continue

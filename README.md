@@ -5,8 +5,8 @@
 A hardened, research-backed multi-agent blueprint for **[OpenCode](https://opencode.ai)** (`v2.7.0`) featuring:
 
 - **8 specialized teams (23 mechanically-locked agents):** All 5 OpenCode Go teams run exclusively on Zero-Data-Retention (`[ZDR]`)-labeled models with mechanical `subagent` allowlists; 3 isolated Free-tier teams (`0%` Go quota) cover non-sensitive everyday work and direct PDF/video uploads.
-- **6-layer V2 mechanical defense (`policies` + default-`ask` `permissions`):** Replaces fragile allow-all blacklists with **un-overridable V2 `policies`** (`provider.use`, `plugin.use`, `mcp.use`, `tool.use` — optionally installed as `root` at Precedence #2 via `system-hardening.sh`), **default-`ask` for `shell` & `external_directory`** with a narrow read-only allowlist (blocking `git diff --output`/`--no-index`/`--ext-diff`), Code Mode (`execute`) & `browser` disabled, `opencode-snip` removed, and remote `context7` MCP disabled by default for strict ZDR.
-- **6 lean custom domain skills + 4 hardened read-only audit scripts:** Hard-pinned `PATH`, `O_NOFOLLOW` + `fstat S_ISREG`, indentation-agnostic Compose auditing, multiline EN/DE prompt-injection scanning, and `CRITICAL` detection of rogue `.opencode/` dirs & repo `opencode.json` overrides.
+- **6-layer V2 mechanical defense (`policies` + default-`ask` `permissions`):** Replaces fragile allow-all blacklists with **un-overridable V2 `policies`** (`provider.use`, `plugin.use`, `mcp.use`, `skill.use`, `tool.use` — optionally installed as `root` at Precedence #2 via `system-hardening.sh`, including `--strict-zdr` mode), **default-`ask` for `shell` & `external_directory`** with a narrow read-only allowlist (exact safe `git diff` subforms only, zero raw `bash -n`/`zsh -n`/`plutil -lint`, `.git/*` edit-locked against Zero-Prompt RCE), Code Mode (`execute`) & `browser` disabled, `opencode-snip` removed, and remote `context7` MCP disabled by default for strict ZDR.
+- **6 lean custom domain skills + 5 hardened read-only audit/syntax scripts:** Hard-pinned `PATH`, `O_NOFOLLOW` + `fstat S_ISREG`, `oc-syntax-check` wrapper (eliminating `bash -n +n -c` RO escapes), `--no-interpolate` Compose auditing (closing `.env` stderr leak oracles), multiline EN/DE prompt-injection scanning (incl. `.env.example`, `.ipynb`, section-aware `.git/config`, `.git/hooks` symlinks, and skipped-dir traps), and `CRITICAL` detection of rogue `.opencode/` dirs & repo `opencode.json` overrides.
 - **Cost-benefit & quota optimized:** Built on real 5-hour Go quota math (`0.3x`–`0.6x` pool weights, `90–95%` prompt-cache efficiency, `#low` worker tuning, `steps: 14` Kimi cap, and a 6-team blind 3D WebGL championship) — see [docs/COST_AND_BENCHMARKS.md](docs/COST_AND_BENCHMARKS.md) and [docs/GAME_BENCHMARK_AUDIT.md](docs/GAME_BENCHMARK_AUDIT.md).
 - **Automated CI & unit test suite:** Includes `tests/test_security_suite.py` (testing `scan.py`, `docker_audit.py`, V2 policy/permission layering, and all 23 agents) plus SHA-pinned GitHub Actions for unit tests and Gitleaks.
 - **Grounded in 6 empirical 2026 research papers** on `AGENTS.md`, harness engineering, and AI agent skills (see [docs/RESEARCH_PAPERS.md](docs/RESEARCH_PAPERS.md)).
@@ -80,12 +80,13 @@ Workflow slash commands: `/check` (pre-commit hygiene), `/review` (read-only git
 │   ├── opencode.template.json               # Lean V2 policies + default-ask permissions template
 │   ├── system-policies.desktop.json         # Root-owned Precedence #2 policies (macOS & Linux desktop)
 │   ├── system-policies.headless.json        # Root-owned Precedence #2 policies (headless Linux servers)
+│   ├── system-policies.strict-zdr.json      # Root-owned Precedence #2 policies (strict ZDR: denies non-ZDR Free provider)
 │   ├── dcp.jsonc                            # Dynamic Context Pruning config
 │   ├── AGENTS.mac.md                        # Compact global rules for macOS (35 lines, SSOT)
 │   └── AGENTS.linux.md                      # Compact global rules for Linux servers (35 lines, SSOT)
 ├── agents/                                  # All 23 mechanically-locked agent definitions
 ├── commands/                                # All 12 slash commands
-├── skills/                                  # 6 original hardened skills + 4 hardened audit scripts
+├── skills/                                  # 6 original hardened skills + 5 hardened read-only scripts
 └── docs/
     ├── COST_AND_BENCHMARKS.md               # 5h Go quota formula, pool weights & token savings
     ├── GAME_BENCHMARK_AUDIT.md              # 6-team 3D WebGL blind championship + full 6-screenshot gallery
@@ -118,19 +119,22 @@ cd opencode-hardened-teams
 # Headless Linux server (omits chrome-devtools MCP & visual-inspector plugin)
 ./install.sh --apply --os linux --headless
 
+# Strict NDA/ZDR environment (blocks non-ZDR `opencode` Free provider in policies)
+./install.sh --apply --strict-zdr
+
 # Optional opt-in to external Context7 docs MCP (leaves strict ZDR for doc queries)
 ./install.sh --apply --with-context7
 ```
 
 ### Step 2 — Optional Root-Level OS Hardening (Recommended!)
 
-Installs **un-overridable V2 `policies`** at Precedence #2 (`/Library/Application Support/opencode/opencode.json` on macOS or `/etc/opencode/opencode.json` on Linux, `root 644` — outranks malicious repo `opencode.json` and saved approvals) AND moves the 4 audit scripts to root-owned **`/usr/local/sbin/oc-*`** (`root 755`, eliminating user-UID symlink/TOCTOU poisoning):
+Installs **un-overridable V2 `policies`** at Precedence #2 (`/Library/Application Support/opencode/opencode.json` on macOS or `/etc/opencode/opencode.json` on Linux, `root 644` — outranks malicious repo `opencode.json` and saved approvals) AND moves the 5 read-only scripts to root-owned **`/usr/local/sbin/oc-*`** (`root 755`, eliminating user-UID symlink/TOCTOU poisoning):
 
 ```bash
 # Preview exact root actions & blast radius
 ./system-hardening.sh --dry-run
 
-# Apply on macOS / Linux desktop (or pass --headless on servers; add --with-context7 if opted in)
+# Apply on macOS / Linux desktop (pass --headless on servers, --strict-zdr for ZDR-only, --allow-skill <name> for optional skills)
 sudo ./system-hardening.sh --apply
 
 # Re-run user installer once so agents & skills bind directly to /usr/local/sbin/oc-*
@@ -166,13 +170,14 @@ Why we enforce a strict **logic vs. visual specialist split** (`coder-go` || `de
 
 Full before/after kernel-Seatbelt red-team table and engine-boundary breakdown in [docs/SECURITY_ARCHITECTURE.md](docs/SECURITY_ARCHITECTURE.md):
 
-1. **V2 `policies` (Precedence #2 / #4):** Hard-blocks rogue `provider.use`, `plugin.use`, `mcp.use`, `browser:*`, secret reads/edits, credential CLIs (`security`, `gh auth token`, `git credential`, `gpg --export-secret*`, `opencode auth`, `pbpaste`), nuclear shell, and `git diff`/`git log` read-only traps (`--output`, `--no-index`, `--ext-diff`, `--textconv`, `git -c`).
-2. **Default-`ask` `permissions`:** `shell` and `external_directory` default to `ask` with only a narrow read-only allowlist — closing `$HOME`, `python3 -c`, `/usr/bin/curl`, `curl` GET, `cp /dev/null`, and `eval` without an unmaintainable blacklist.
-3. **4 hardened read-only audit scripts (`/usr/local/sbin/oc-*`):** `oc-mac-net-audit` (`--offline` supported, IPv4+IPv6+MTU), `oc-linux-net-audit` (untruncated, cron secret redaction), `oc-docker-audit` (4-space YAML, comment-safe `:ro`, symlink/FIFO-safe), `oc-injection-scan` (`O_NOFOLLOW`, multiline EN/DE, file+dir symlinks, `.git/hooks`, `.opencode/` + repo `opencode.json` `CRITICAL` gate).
-4. **3 honestly documented upstream OpenCode `v2.7.0` limits:**
-   - `grep`/`glob` match regex/pattern, not file paths -> **never open `$HOME` as your OpenCode Location**; keep plaintext secrets (like WireGuard `.conf`) out of `~/Downloads` and repos.
+1. **V2 `policies` (Precedence #2 / #4):** Hard-blocks rogue `provider.use` (`--strict-zdr` also blocks non-ZDR `opencode`), `plugin.use`, `mcp.use`, `skill.use`, `browser:*`, secret reads/edits (incl. `.git/*`, `.gitattributes`, `.gitmodules`, `.git-credentials`, `.pgpass`, `.my.cnf`, `id_ed25519`, uppercase APFS variants), credential CLIs (`security`, `gh auth token`, `git credential`, `gpg --export-secret*`, `opencode auth`, `pbpaste`), nuclear shell, and `git diff`/`git log`/`bash -n +n` traps.
+2. **Default-`ask` `permissions`:** `shell` and `external_directory` default to `ask` with only a narrow read-only allowlist (exact safe `git diff` subforms only — no `git diff *`, no raw `bash -n *`/`zsh -n *`/`plutil -lint *`) — closing `$HOME`, `python3 -c`, `/usr/bin/curl`, `curl` GET, implicit `git diff --no-index`, `bash -n +n -c`, `cp /dev/null`, and `eval` without an unmaintainable blacklist.
+3. **5 hardened read-only scripts (`/usr/local/sbin/oc-*`):** `oc-mac-net-audit` (`--offline` supported, IPv4+IPv6+MTU), `oc-linux-net-audit` (untruncated, cron/URL/`curl -u` secret redaction), `oc-syntax-check` (`O_NOFOLLOW`, secret-path guard, safe `--` wrapper for `sh`/`bash`/`zsh`/`plutil`), `oc-docker-audit` (`--env-file /dev/null --no-interpolate`, PyYAML + 4-space fallback, host bind-mount/`devices:`/`include:`/`extends:` checks), `oc-injection-scan` (`O_NOFOLLOW`, multiline EN/DE, `.env.example`/`.ipynb`/`.vue`, `.git/hooks` symlinks, section-aware `.git/config`, skipped-dir traps, `.opencode/` + repo `opencode.json` `CRITICAL` gate).
+4. **Honest upstream OpenCode `v2.7.0` & operational limits (full details in [docs/SECURITY_ARCHITECTURE.md](docs/SECURITY_ARCHITECTURE.md#4-empirically-verified-opencode-v270-engine--structural-limits-no-0-risk)):**
+   - `grep`/`glob` match regex/pattern, not file paths -> **never open `$HOME` as your OpenCode Location**; keep plaintext secrets out of `~/Downloads` and repos.
    - `read` checks symlink names, not canonical targets -> run `oc-injection-scan` before opening unfamiliar repos.
-   - A hostile repo's `opencode.json` can still re-expose Code Mode `execute` and `.opencode/agents/` can shadow agent frontmatters -> **always run `oc-injection-scan <repo>` BEFORE opening an untrusted repo** (flags both as `CRITICAL`).
+   - A hostile repo's `opencode.json` can still re-expose Code Mode `execute`, override commands/options of already-allowed desktop MCPs/plugins, and `.opencode/agents/` can shadow agent frontmatters -> **always run `oc-injection-scan <repo>` BEFORE opening an untrusted repo** (flags all of these as `CRITICAL`).
+   - **No runtime OS sandbox** for user-approved `ask` commands (`npm test`, `pytest`, etc.); desktop `chrome-devtools-mcp` and 3 pinned npm plugins remain in the TCB (use `--headless` when browser QA is unneeded, `--strict-zdr` for strict NDA work, and containers/VMs for untrusted code execution).
 
 ---
 

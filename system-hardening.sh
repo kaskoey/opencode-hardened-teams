@@ -5,37 +5,42 @@
 #      .opencode/opencode.json, and saved "Allow always" approvals):
 #        macOS: /Library/Application Support/opencode/opencode.json  (root:wheel 644)
 #        Linux: /etc/opencode/opencode.json                          (root:root  644)
-#   2. Root-owned immutable read-only audit scripts (eliminates user-UID TOCTOU):
+#   2. Root-owned immutable read-only audit/syntax scripts (eliminates user-UID TOCTOU):
 #        /usr/local/sbin/oc-mac-net-audit     (root 755)
 #        /usr/local/sbin/oc-linux-net-audit   (root 755)
 #        /usr/local/sbin/oc-docker-audit      (root 755)
 #        /usr/local/sbin/oc-injection-scan    (root 755)
+#        /usr/local/sbin/oc-syntax-check      (root 755)
 #
 # Defaults to --dry-run (safe preview, zero changes).
 # Usage:
-#   ./system-hardening.sh --dry-run [--headless] [--with-context7] [--os mac|linux]
-#   sudo ./system-hardening.sh --apply [--headless] [--with-context7] [--os mac|linux]
+#   ./system-hardening.sh --dry-run [--headless] [--strict-zdr] [--with-context7] [--allow-skill <name>] [--os mac|linux]
+#   sudo ./system-hardening.sh --apply [--headless] [--strict-zdr] [--with-context7] [--allow-skill <name>] [--os mac|linux]
 #   sudo ./system-hardening.sh --uninstall [--os mac|linux]
 set -euo pipefail
 umask 022
 
 MODE="dry-run"
 HEADLESS=0
+STRICT_ZDR=0
 WITH_CONTEXT7=0
+EXTRA_SKILLS=()
 OS_OVERRIDE=""
 
 usage() {
   cat <<'USAGE'
-Usage: ./system-hardening.sh [--dry-run | --apply | --uninstall] [--headless] [--with-context7] [--os mac|linux]
+Usage: ./system-hardening.sh [--dry-run | --apply | --uninstall] [--headless] [--strict-zdr] [--with-context7] [--allow-skill <name>] [--os mac|linux]
 
 Options:
-  --dry-run        Preview planned actions without modifying anything (default).
-  --apply          Install root-owned V2 system policies & /usr/local/sbin/oc-* scripts (requires sudo/root).
-  --uninstall      Remove installed system policies and /usr/local/sbin/oc-* scripts (requires sudo/root).
-  --headless       Use headless policy variant (omits visual-inspector plugin & chrome-devtools MCP).
-  --with-context7  Allow external Context7 remote MCP in system policy (disabled by default for strict ZDR).
-  --os mac|linux   Override platform detection.
-  -h, --help       Show this help.
+  --dry-run             Preview planned actions without modifying anything (default).
+  --apply               Install root-owned V2 system policies & /usr/local/sbin/oc-* scripts (requires sudo/root).
+  --uninstall           Remove installed system policies and /usr/local/sbin/oc-* scripts (requires sudo/root).
+  --headless            Use headless policy variant (omits visual-inspector plugin & chrome-devtools MCP).
+  --strict-zdr          Deny non-ZDR `opencode` Free provider at Layer 1 (enforces Go ZDR provider only).
+  --with-context7       Allow external Context7 remote MCP in system policy (disabled by default for strict ZDR).
+  --allow-skill <name>  Repeatable. Allow an optional globally installed skill in Layer 1 `skill.use` policy.
+  --os mac|linux        Override platform detection.
+  -h, --help            Show this help.
 USAGE
 }
 
@@ -45,7 +50,11 @@ while [[ $# -gt 0 ]]; do
     --apply) MODE="apply"; shift ;;
     --uninstall) MODE="uninstall"; shift ;;
     --headless) HEADLESS=1; shift ;;
+    --strict-zdr) STRICT_ZDR=1; shift ;;
     --with-context7) WITH_CONTEXT7=1; shift ;;
+    --allow-skill)
+      [[ $# -lt 2 ]] && { echo "ERROR: Missing value for --allow-skill" >&2; exit 1; }
+      EXTRA_SKILLS+=("$2"); shift 2 ;;
     --os)
       [[ $# -lt 2 ]] && { echo "ERROR: Missing value for --os (expected mac or linux)" >&2; exit 1; }
       OS_OVERRIDE="$2"; shift 2 ;;
@@ -89,6 +98,7 @@ SBIN_DIR="/usr/local/sbin"
 SCRIPTS=(
   "oc-mac-net-audit:${SCRIPT_DIR}/skills/macos-linux-sysadmin/scripts/mac_net_audit.sh"
   "oc-linux-net-audit:${SCRIPT_DIR}/skills/macos-linux-sysadmin/scripts/linux_net_audit.sh"
+  "oc-syntax-check:${SCRIPT_DIR}/skills/macos-linux-sysadmin/scripts/syntax_check.py"
   "oc-docker-audit:${SCRIPT_DIR}/skills/docker-compose-ops/scripts/docker_audit.py"
   "oc-injection-scan:${SCRIPT_DIR}/skills/prompt-injection-guard/scripts/scan.py"
 )
@@ -97,7 +107,11 @@ echo "=== opencode-hardened-teams system hardening ==="
 echo "Mode       : ${MODE}"
 echo "Platform   : ${PLATFORM}"
 echo "Profile    : $([[ $HEADLESS -eq 1 ]] && echo 'headless (no browser/visual-inspector)' || echo 'desktop (includes chrome-devtools + visual-inspector)')"
+echo "Strict ZDR : $([[ $STRICT_ZDR -eq 1 ]] && echo 'YES (provider.use: opencode denied)' || echo 'NO (Go ZDR + Free providers allowed)')"
 echo "Context7   : $([[ $WITH_CONTEXT7 -eq 1 ]] && echo 'ALLOWED (opt-in)' || echo 'DENIED (strict ZDR default)')"
+if [[ ${#EXTRA_SKILLS[@]} -gt 0 ]]; then
+  echo "Extra skill: ${EXTRA_SKILLS[*]}"
+fi
 echo "Policy src : ${POLICY_SRC}"
 echo "Policy dst : ${POLICY_DST} (root:${ROOT_GROUP} 644)"
 echo "Scripts dst: ${SBIN_DIR}/oc-* (root:${ROOT_GROUP} 755)"
@@ -105,12 +119,12 @@ echo ""
 
 if [[ "$MODE" == "dry-run" ]]; then
   echo "Planned actions (re-run with 'sudo ./system-hardening.sh --apply' to execute):"
-  echo "  1. Validate JSON syntax of ${POLICY_SRC} and syntax of all 4 audit scripts."
+  echo "  1. Validate JSON syntax of ${POLICY_SRC} and syntax of all 5 read-only scripts."
   echo "  2. Back up any existing ${POLICY_DST} (if present) with mode 600."
   echo "  3. Render & install ${POLICY_SRC} -> ${POLICY_DST} (root:${ROOT_GROUP} 644)."
-  echo "  4. Install 4 hardened scripts as real root-owned files (no symlinks) in ${SBIN_DIR}/ (root:${ROOT_GROUP} 755)."
+  echo "  4. Install 5 hardened scripts as real root-owned files (no symlinks) in ${SBIN_DIR}/ (root:${ROOT_GROUP} 755)."
   echo ""
-  echo "Blast radius: writes ONLY ${POLICY_DST} and 4 files in ${SBIN_DIR}/oc-*. Zero changes to user \$HOME."
+  echo "Blast radius: writes ONLY ${POLICY_DST} and 5 files in ${SBIN_DIR}/oc-*. Zero changes to user \$HOME."
   exit 0
 fi
 
@@ -143,6 +157,7 @@ if command -v zsh >/dev/null 2>&1; then
 fi
 bash -n "${SCRIPT_DIR}/skills/macos-linux-sysadmin/scripts/linux_net_audit.sh"
 python3 -c 'import ast, pathlib, sys; [ast.parse(pathlib.Path(p).read_text(encoding="utf-8")) for p in sys.argv[1:]]' \
+  "${SCRIPT_DIR}/skills/macos-linux-sysadmin/scripts/syntax_check.py" \
   "${SCRIPT_DIR}/skills/docker-compose-ops/scripts/docker_audit.py" \
   "${SCRIPT_DIR}/skills/prompt-injection-guard/scripts/scan.py"
 echo "  [OK] All source artifacts validated."
@@ -153,26 +168,36 @@ install -d -o root -g "$ROOT_GROUP" -m 755 "$SBIN_DIR"
 
 if [[ -f "$POLICY_DST" ]]; then
   TS="$(date +%Y%m%d-%H%M%S)"
-  (umask 077 && cp -p "$POLICY_DST" "${POLICY_DST}.bak-${TS}")
-  echo "  [OK] Existing system policy backed up to ${POLICY_DST}.bak-${TS}"
+  install -o root -g "$ROOT_GROUP" -m 600 "$POLICY_DST" "${POLICY_DST}.bak-${TS}"
+  echo "  [OK] Existing system policy backed up (mode 600) to ${POLICY_DST}.bak-${TS}"
 fi
 
 echo "[3/4] Installing root-owned V2 system policies -> ${POLICY_DST}..."
 TMP_POL="$(mktemp)"
 trap 'rm -f "$TMP_POL"' EXIT
-python3 - "$POLICY_SRC" "$TMP_POL" "$WITH_CONTEXT7" <<'PY'
+EXTRA_SKILLS_CSV=""
+if [[ ${#EXTRA_SKILLS[@]} -gt 0 ]]; then
+  EXTRA_SKILLS_CSV="$(IFS=,; echo "${EXTRA_SKILLS[*]}")"
+fi
+python3 - "$POLICY_SRC" "$TMP_POL" "$WITH_CONTEXT7" "$STRICT_ZDR" "$EXTRA_SKILLS_CSV" <<'PY'
 import json, pathlib, sys
-src, dst, ctx7 = sys.argv[1:4]
+src, dst, ctx7, strict_zdr, extra_skills_csv = sys.argv[1:6]
 cfg = json.loads(pathlib.Path(src).read_text(encoding="utf-8"))
+pols = cfg.setdefault("policies", [])
 if ctx7 == "1":
-    pols = cfg.setdefault("policies", [])
-    # Insert right after mcp.use rules so allow takes effect cleanly
     pols.append({"action": "mcp.use", "resource": "context7", "effect": "allow"})
+if strict_zdr == "1":
+    pols = [p for p in pols if not (p.get("action") == "provider.use" and p.get("resource") == "opencode")]
+    cfg["policies"] = pols
+for sk in [s.strip() for s in extra_skills_csv.split(",") if s.strip()]:
+    rule = {"action": "skill.use", "resource": sk, "effect": "allow"}
+    if rule not in pols:
+        pols.append(rule)
 pathlib.Path(dst).write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
 PY
 install -o root -g "$ROOT_GROUP" -m 644 "$TMP_POL" "$POLICY_DST"
 
-echo "[4/4] Installing root-owned TOCTOU-free audit scripts -> ${SBIN_DIR}/oc-*..."
+echo "[4/4] Installing root-owned TOCTOU-free audit/syntax scripts -> ${SBIN_DIR}/oc-*..."
 for pair in "${SCRIPTS[@]}"; do
   name="${pair%%:*}"
   src="${pair#*:}"
@@ -184,7 +209,7 @@ echo "[OK] System hardening installed successfully!"
 ls -la "$POLICY_DST" "${SBIN_DIR}"/oc-*
 echo ""
 echo "IMPORTANT: Re-run user installer once so agents & skills bind to /usr/local/sbin/oc-*:"
-echo "  ./install.sh --apply$([[ $HEADLESS -eq 1 ]] && echo ' --headless')$([[ $WITH_CONTEXT7 -eq 1 ]] && echo ' --with-context7')"
+echo "  ./install.sh --apply$([[ $HEADLESS -eq 1 ]] && echo ' --headless')$([[ $STRICT_ZDR -eq 1 ]] && echo ' --strict-zdr')$([[ $WITH_CONTEXT7 -eq 1 ]] && echo ' --with-context7')"
 echo ""
 echo "Verify active policy merge with: opencode debug config"
 echo "Rollback anytime with:           sudo ./system-hardening.sh --uninstall"

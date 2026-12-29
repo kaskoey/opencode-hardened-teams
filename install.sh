@@ -8,21 +8,25 @@ set -euo pipefail
 APPLY=0
 HEADLESS=0
 WITH_CONTEXT7=0
+STRICT_ZDR=0
+EXTRA_SKILLS=()
 CHROME_PATH=""
 OS_OVERRIDE=""
 
 usage() {
   cat <<'USAGE'
-Usage: ./install.sh [--dry-run | --apply] [--os mac|linux] [--headless] [--with-context7] [--chrome /path/to/chrome]
+Usage: ./install.sh [--dry-run | --apply] [--os mac|linux] [--headless] [--strict-zdr] [--with-context7] [--allow-skill <name>] [--chrome /path/to/chrome]
 
 Options:
-  --dry-run          Preview all actions without modifying anything (default).
-  --apply            Install config, agents, commands, skills, and oc-* scripts into $HOME.
-  --os mac|linux     Override OS detection (mac selects AGENTS.mac.md, linux selects AGENTS.linux.md).
-  --headless         Omit browser-dependent chrome-devtools MCP & visual-inspector plugin (for headless Linux servers).
-  --with-context7    Opt-in to external remote Context7 MCP (omitted by default to preserve strict ZDR).
-  --chrome <path>    Explicit Chromium/Chrome binary path for chrome-devtools MCP & visual-inspector.
-  -h, --help         Show this help.
+  --dry-run             Preview all actions without modifying anything (default).
+  --apply               Install config, agents, commands, skills, and oc-* scripts into $HOME.
+  --os mac|linux        Override OS detection (mac selects AGENTS.mac.md, linux selects AGENTS.linux.md).
+  --headless            Omit browser-dependent chrome-devtools MCP & visual-inspector plugin (for headless Linux servers).
+  --strict-zdr          Deny non-ZDR `opencode` Free provider in embedded user policies (Go ZDR provider only).
+  --with-context7       Opt-in to external remote Context7 MCP (omitted by default to preserve strict ZDR).
+  --allow-skill <name>  Repeatable. Allow an optional globally installed skill in `skill.use` policy.
+  --chrome <path>       Explicit Chromium/Chrome binary path for chrome-devtools MCP & visual-inspector.
+  -h, --help            Show this help.
 USAGE
 }
 
@@ -31,7 +35,11 @@ while [[ $# -gt 0 ]]; do
     --apply) APPLY=1; shift ;;
     --dry-run) APPLY=0; shift ;;
     --headless) HEADLESS=1; shift ;;
+    --strict-zdr) STRICT_ZDR=1; shift ;;
     --with-context7) WITH_CONTEXT7=1; shift ;;
+    --allow-skill)
+      [[ $# -lt 2 ]] && { echo "ERROR: Missing value for --allow-skill" >&2; exit 1; }
+      EXTRA_SKILLS+=("$2"); shift 2 ;;
     --os)
       [[ $# -lt 2 ]] && { echo "ERROR: Missing value for --os (expected mac or linux)" >&2; exit 1; }
       OS_OVERRIDE="$2"; shift 2 ;;
@@ -96,7 +104,11 @@ echo "=== opencode-hardened-teams user installer (v2) ==="
 echo "Mode          : $([[ $APPLY -eq 1 ]] && echo 'APPLY' || echo 'DRY-RUN (no changes)')"
 echo "Platform      : ${PLATFORM} (AGENTS.${PLATFORM}.md)"
 echo "Headless mode : $([[ $HEADLESS -eq 1 ]] && echo 'YES (browser MCP/plugin omitted)' || echo 'NO')"
+echo "Strict ZDR    : $([[ $STRICT_ZDR -eq 1 ]] && echo 'YES (provider.use: opencode denied)' || echo 'NO (Go ZDR + Free providers allowed)')"
 echo "Context7 MCP  : $([[ $WITH_CONTEXT7 -eq 1 ]] && echo 'OPT-IN (external third-party docs MCP)' || echo 'DISABLED (strict ZDR default)')"
+if [[ ${#EXTRA_SKILLS[@]} -gt 0 ]]; then
+  echo "Extra skills  : ${EXTRA_SKILLS[*]}"
+fi
 echo "Script prefix : ${SCRIPT_PREFIX}"
 echo "Target config : ${TARGET_DIR}"
 echo "Target bin    : ${BIN_DIR}"
@@ -111,7 +123,7 @@ if [[ $APPLY -eq 0 ]]; then
   echo "  2. Render config/opencode.template.json -> ${TARGET_DIR}/opencode.json atomically with mode 0600"
   echo "  3. Copy config/dcp.jsonc -> ${TARGET_DIR}/dcp.jsonc and config/AGENTS.${PLATFORM}.md -> ${TARGET_DIR}/AGENTS.md"
   echo "  4. Copy 23 mechanically-locked agents -> ${TARGET_DIR}/agents/ and 12 commands -> ${TARGET_DIR}/commands/"
-  echo "  5. Mirror 6 hardened skills -> ${TARGET_DIR}/skills/ and set chmod 555 on the 4 read-only audit scripts (write-protected against accidental edits)"
+  echo "  5. Mirror 6 hardened skills -> ${TARGET_DIR}/skills/ and set chmod 555 on the 5 read-only audit/syntax scripts (write-protected against accidental edits)"
   echo "  6. Create symlinks in ${BIN_DIR}/oc-* ONLY if no non-symlink collision exists"
   echo ""
   echo "For full OS-level tamper & repo-override protection (root-owned Precedence #2 policies + /usr/local/sbin/oc-*):"
@@ -147,12 +159,18 @@ if [[ $NEED_BACKUP -eq 1 ]]; then
 fi
 
 # 2. Render opencode.json safely (recursive JSON replace AFTER json.loads + atomic 0600 write)
-python3 - "$SCRIPT_DIR/config/opencode.template.json" "$TARGET_DIR/opencode.json" "$HOME" "$CHROME_PATH" "$HEADLESS" "$WITH_CONTEXT7" "$SCRIPT_PREFIX" <<'PY'
+EXTRA_SKILLS_CSV=""
+if [[ ${#EXTRA_SKILLS[@]} -gt 0 ]]; then
+  EXTRA_SKILLS_CSV="$(IFS=,; echo "${EXTRA_SKILLS[*]}")"
+fi
+python3 - "$SCRIPT_DIR/config/opencode.template.json" "$TARGET_DIR/opencode.json" "$HOME" "$CHROME_PATH" "$HEADLESS" "$WITH_CONTEXT7" "$SCRIPT_PREFIX" "$STRICT_ZDR" "$EXTRA_SKILLS_CSV" <<'PY'
 import json, os, pathlib, sys
 
-tpl_path, out_path, home, chrome, headless_flag, ctx7_flag, script_prefix = sys.argv[1:8]
+tpl_path, out_path, home, chrome, headless_flag, ctx7_flag, script_prefix, strict_zdr_flag, extra_skills_csv = sys.argv[1:10]
 headless = headless_flag == "1"
 with_ctx7 = ctx7_flag == "1"
+strict_zdr = strict_zdr_flag == "1"
+extra_skills = [s.strip() for s in extra_skills_csv.split(",") if s.strip()]
 
 cfg = json.loads(pathlib.Path(tpl_path).read_text(encoding="utf-8"))
 
@@ -184,6 +202,11 @@ if with_ctx7:
     servers["context7"] = {"type": "remote", "url": "https://mcp.context7.com/mcp"}
     cfg.setdefault("policies", []).append({"action": "mcp.use", "resource": "context7", "effect": "allow"})
 
+for sk in extra_skills:
+    rule = {"action": "skill.use", "resource": sk, "effect": "allow"}
+    if rule not in cfg.setdefault("policies", []):
+        cfg["policies"].append(rule)
+
 plugins = cfg.get("plugins", [])
 new_plugins = []
 for p in plugins:
@@ -201,6 +224,12 @@ if headless:
         pol for pol in cfg.get("policies", [])
         if not (pol.get("action") == "plugin.use" and pol.get("resource") == "@frontendxlab/opencode-visual-inspector")
         and not (pol.get("action") == "mcp.use" and pol.get("resource") == "chrome-devtools")
+    ]
+
+if strict_zdr:
+    cfg["policies"] = [
+        pol for pol in cfg.get("policies", [])
+        if not (pol.get("action") == "provider.use" and pol.get("resource") == "opencode")
     ]
 
 # Atomic write with 0600 permissions (no world-readable umask window)
@@ -233,10 +262,11 @@ for sk in "${SCRIPT_DIR}"/skills/*; do
   fi
 done
 
-# 4. Write-protect audit scripts (chmod 555 against accidental edits) & safe non-clobbering symlinks
+# 4. Write-protect audit/syntax scripts (chmod 555 against accidental edits) & safe non-clobbering symlinks
 SCRIPTS=(
   "oc-mac-net-audit:${TARGET_DIR}/skills/macos-linux-sysadmin/scripts/mac_net_audit.sh"
   "oc-linux-net-audit:${TARGET_DIR}/skills/macos-linux-sysadmin/scripts/linux_net_audit.sh"
+  "oc-syntax-check:${TARGET_DIR}/skills/macos-linux-sysadmin/scripts/syntax_check.py"
   "oc-injection-scan:${TARGET_DIR}/skills/prompt-injection-guard/scripts/scan.py"
   "oc-docker-audit:${TARGET_DIR}/skills/docker-compose-ops/scripts/docker_audit.py"
 )
@@ -251,12 +281,12 @@ for pair in "${SCRIPTS[@]}"; do
     ln -sf "$target" "$link_path"
   fi
 done
-echo "[OK] Installed 23 mechanically-locked agents, 12 commands, 6 skills, and 4 audit scripts."
+echo "[OK] Installed 23 mechanically-locked agents, 12 commands, 6 skills, and 5 read-only scripts."
 echo ""
 echo "Recommended next step (root-owned Precedence #2 policies + TOCTOU-free /usr/local/sbin/oc-*):"
 echo "  ./system-hardening.sh --dry-run"
-echo "  sudo ./system-hardening.sh --apply$([[ $HEADLESS -eq 1 ]] && echo ' --headless')$([[ $WITH_CONTEXT7 -eq 1 ]] && echo ' --with-context7')"
-echo "  ./install.sh --apply$([[ $HEADLESS -eq 1 ]] && echo ' --headless')$([[ $WITH_CONTEXT7 -eq 1 ]] && echo ' --with-context7')  # re-run once so agents/skills bind to /usr/local/sbin/oc-*"
+echo "  sudo ./system-hardening.sh --apply$([[ $HEADLESS -eq 1 ]] && echo ' --headless')$([[ $STRICT_ZDR -eq 1 ]] && echo ' --strict-zdr')$([[ $WITH_CONTEXT7 -eq 1 ]] && echo ' --with-context7')"
+echo "  ./install.sh --apply$([[ $HEADLESS -eq 1 ]] && echo ' --headless')$([[ $STRICT_ZDR -eq 1 ]] && echo ' --strict-zdr')$([[ $WITH_CONTEXT7 -eq 1 ]] && echo ' --with-context7')  # re-run once so agents/skills bind to /usr/local/sbin/oc-*"
 echo ""
 echo "Verify effective merged rules:"
 echo "  opencode debug config"

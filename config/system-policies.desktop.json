@@ -47,6 +47,41 @@
       "effect": "allow"
     },
     {
+      "action": "skill.use",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "skill.use",
+      "resource": "docker-compose-ops",
+      "effect": "allow"
+    },
+    {
+      "action": "skill.use",
+      "resource": "macos-linux-sysadmin",
+      "effect": "allow"
+    },
+    {
+      "action": "skill.use",
+      "resource": "macos-swift-apps",
+      "effect": "allow"
+    },
+    {
+      "action": "skill.use",
+      "resource": "prompt-injection-guard",
+      "effect": "allow"
+    },
+    {
+      "action": "skill.use",
+      "resource": "web-gamedev",
+      "effect": "allow"
+    },
+    {
+      "action": "skill.use",
+      "resource": "web-security-dsgvo",
+      "effect": "allow"
+    },
+    {
       "action": "tool.use",
       "resource": "execute:*",
       "effect": "deny"
@@ -74,6 +109,26 @@
     {
       "action": "tool.use",
       "resource": "read:**/.env.*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:*.ENV",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:*.ENV.*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:**/.ENV",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:**/.ENV.*",
       "effect": "deny"
     },
     {
@@ -113,7 +168,17 @@
     },
     {
       "action": "tool.use",
+      "resource": "read:*.PEM",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
       "resource": "read:*.key",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:*.KEY",
       "effect": "deny"
     },
     {
@@ -168,12 +233,32 @@
     },
     {
       "action": "tool.use",
+      "resource": "read:SECRETS.JSON",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:**/SECRETS.JSON",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
       "resource": "read:secrets.yaml",
       "effect": "deny"
     },
     {
       "action": "tool.use",
       "resource": "read:**/secrets.yaml",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:SECRETS.YAML",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:**/SECRETS.YAML",
       "effect": "deny"
     },
     {
@@ -188,6 +273,16 @@
     },
     {
       "action": "tool.use",
+      "resource": "read:SECRETS.YML",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:**/SECRETS.YML",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
       "resource": "read:credentials.json",
       "effect": "deny"
     },
@@ -198,12 +293,32 @@
     },
     {
       "action": "tool.use",
+      "resource": "read:CREDENTIALS.JSON",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:**/CREDENTIALS.JSON",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
       "resource": "read:auth.json",
       "effect": "deny"
     },
     {
       "action": "tool.use",
       "resource": "read:**/auth.json",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:AUTH.JSON",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:**/AUTH.JSON",
       "effect": "deny"
     },
     {
@@ -248,6 +363,76 @@
     },
     {
       "action": "tool.use",
+      "resource": "read:.git-credentials",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:**/.git-credentials",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:.pgpass",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:**/.pgpass",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:.my.cnf",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:**/.my.cnf",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:id_ed25519",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:**/id_ed25519",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:id_rsa",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:**/id_rsa",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:id_ecdsa",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:**/id_ecdsa",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:id_dsa",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:**/id_dsa",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
       "resource": "read:cookies.txt",
       "effect": "deny"
     },
@@ -274,6 +459,16 @@
     {
       "action": "tool.use",
       "resource": "read:.ssh/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:*/.SSH/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:.SSH/*",
       "effect": "deny"
     },
     {
@@ -368,6 +563,16 @@
     },
     {
       "action": "tool.use",
+      "resource": "read:*/Downloads/*.CONF",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:Downloads/*.CONF",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
       "resource": "read:/etc/shadow",
       "effect": "deny"
     },
@@ -458,6 +663,16 @@
     },
     {
       "action": "tool.use",
+      "resource": "read:*/.config/opencode/OPENCODE.JSON*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:.config/opencode/OPENCODE.JSON*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
       "resource": "read:*/.config/opencode/backups/*",
       "effect": "deny"
     },
@@ -523,12 +738,32 @@
     },
     {
       "action": "tool.use",
+      "resource": "edit:OPENCODE.JSON",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:**/OPENCODE.JSON",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
       "resource": "edit:opencode.jsonc",
       "effect": "deny"
     },
     {
       "action": "tool.use",
       "resource": "edit:**/opencode.jsonc",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:OPENCODE.JSONC",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:**/OPENCODE.JSONC",
       "effect": "deny"
     },
     {
@@ -543,12 +778,102 @@
     },
     {
       "action": "tool.use",
+      "resource": "edit:.OPENCODE/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:**/.OPENCODE/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
       "resource": "edit:AGENTS.md",
       "effect": "deny"
     },
     {
       "action": "tool.use",
       "resource": "edit:**/AGENTS.md",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:AGENTS.MD",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:**/AGENTS.MD",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:.git/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:**/.git/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:.GIT/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:**/.GIT/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:.gitattributes",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:**/.gitattributes",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:.GITATTRIBUTES",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:**/.GITATTRIBUTES",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:.gitmodules",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:**/.gitmodules",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:.GITMODULES",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:**/.GITMODULES",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:.git-credentials",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:**/.git-credentials",
       "effect": "deny"
     },
     {
@@ -573,12 +898,42 @@
     },
     {
       "action": "tool.use",
+      "resource": "edit:*.ENV",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:*.ENV.*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:**/.ENV",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:**/.ENV.*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
       "resource": "edit:*/.ssh/*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
       "resource": "edit:.ssh/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:*/.SSH/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:.SSH/*",
       "effect": "deny"
     },
     {
@@ -928,6 +1283,46 @@
     },
     {
       "action": "tool.use",
+      "resource": "shell:bash -n *+n*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:bash -n *+o*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:bash -n *-c*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:zsh -n *+n*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:zsh -n *+o*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:zsh -n *-c*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:plutil *-convert*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:plutil *-o *",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
       "resource": "shell:git push --force*",
       "effect": "deny"
     },
@@ -1024,6 +1419,11 @@
     {
       "action": "tool.use",
       "resource": "shell:git diff *--textconv*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:git diff */dev/null*",
       "effect": "deny"
     },
     {
@@ -1133,6 +1533,11 @@
     },
     {
       "action": "tool.use",
+      "resource": "shell:*oc-syntax-check*>*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
       "resource": "shell:*~/.config/opencode*",
       "effect": "deny"
     },
@@ -1173,102 +1578,137 @@
     },
     {
       "action": "tool.use",
-      "resource": "shell:*~/.ssh/*",
+      "resource": "shell:*~/.ssh*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:*$HOME/.ssh/*",
+      "resource": "shell:*$HOME/.ssh*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:*${HOME}/.ssh/*",
+      "resource": "shell:*${HOME}/.ssh*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:*/.ssh/*",
+      "resource": "shell:*/.ssh*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:*~/.aws/*",
+      "resource": "shell:* .ssh",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:*$HOME/.aws/*",
+      "resource": "shell:* .ssh *",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:*${HOME}/.aws/*",
+      "resource": "shell:* .ssh/*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:*/.aws/*",
+      "resource": "shell:*~/.aws*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:*~/.kube/*",
+      "resource": "shell:*$HOME/.aws*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:*$HOME/.kube/*",
+      "resource": "shell:*${HOME}/.aws*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:*${HOME}/.kube/*",
+      "resource": "shell:*/.aws*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:*/.kube/*",
+      "resource": "shell:* .aws/*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:*~/.config/gh/*",
+      "resource": "shell:*~/.kube*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:*$HOME/.config/gh/*",
+      "resource": "shell:*$HOME/.kube*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:*${HOME}/.config/gh/*",
+      "resource": "shell:*${HOME}/.kube*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:*/.config/gh/*",
+      "resource": "shell:*/.kube*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:*~/.gnupg/*",
+      "resource": "shell:*~/.config/gh*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:*$HOME/.gnupg/*",
+      "resource": "shell:*$HOME/.config/gh*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:*${HOME}/.gnupg/*",
+      "resource": "shell:*${HOME}/.config/gh*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:*/.gnupg/*",
+      "resource": "shell:*/.config/gh*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*~/.gnupg*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*$HOME/.gnupg*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*${HOME}/.gnupg*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*/.gnupg*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*~/.git-credentials*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*$HOME/.git-credentials*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*/.git-credentials*",
       "effect": "deny"
     },
     {

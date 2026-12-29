@@ -39,8 +39,32 @@ COMPOSE_NAMES = {
 DB_IMAGES = ("postgres", "mariadb", "mysql", "redis", "valkey", "mongo")
 DANGEROUS_CAPS = {"ALL", "SYS_ADMIN", "NET_ADMIN", "SYS_PTRACE", "DAC_OVERRIDE", "SYS_MODULE", "DAC_READ_SEARCH"}
 SECRET_KEY_RE = re.compile(r"(PASSWORD|PASSWD|SECRET|API_KEY|TOKEN|PRIVATE_KEY)", re.I)
-STDERR_SECRET_RE = re.compile(r"((?:PASSWORD|PASSWD|SECRET|API_KEY|TOKEN|PRIVATE_KEY|AUTH|KEY)\w*\s*[=:]\s*)(\S+)", re.I)
+STDERR_SECRET_RE = re.compile(
+    r"((?:PASSWORD|PASSWD|SECRET|API[_-]?KEY|TOKEN|PRIVATE[_-]?KEY|AUTH|KEY)\w*\s*[=:]\s*)(?:\"[^\"]*\"|'[^']*'|\S+)",
+    re.I,
+)
+STDERR_BEARER_RE = re.compile(r"\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]+", re.I)
+STDERR_URL_CREDS_RE = re.compile(r"([a-zA-Z][a-zA-Z0-9+.-]*://)([^/@\s:]+:[^/@\s]+@)")
 DOCKER_SOCK_PATHS = ("/var/run/docker.sock", "/run/docker.sock")
+SENSITIVE_HOST_ROOTS = ("/etc", "/root", "/proc", "/sys", "/boot", "/dev", "/var/run", "/run")
+
+
+def classify_host_mount(src: str, ro: bool):
+    """Return (severity, message) if bind mount exposes critical host paths (excluding docker.sock)."""
+    s = src.strip().strip("'\"")
+    if not s or any(sp in s for sp in DOCKER_SOCK_PATHS):
+        return None
+    norm = s.rstrip("/") or "/"
+    low = norm.lower()
+    if "/.ssh" in low or low.endswith("/.ssh") or low.startswith("~/.ssh"):
+        return ("CRITICAL", f"Sensitive SSH directory mounted into container: {s}")
+    if norm == "/":
+        return ("CRITICAL", f"Entire host root filesystem '/' mounted into container ({'ro' if ro else 'rw'})")
+    for root in SENSITIVE_HOST_ROOTS:
+        if norm == root or norm.startswith(root + "/"):
+            sev = "CRITICAL" if (not ro and root in ("/etc", "/root", "/dev")) else "HIGH"
+            return (sev, f"Sensitive host path '{s}' mounted into container ({'ro' if ro else 'rw'})")
+    return None
 
 
 def strip_inline_comment(line: str) -> str:
@@ -205,9 +229,6 @@ def classify_port_exposure(port_str: str):
 
 def audit_services_from_yaml(path: str, data: dict, raw_lines: list):
     findings = []
-    services = data.get("services")
-    if not isinstance(services, dict):
-        return findings
 
     def find_line(needle: str, start: int = 1, fallback: int = 1) -> int:
         start_idx = max(1, start)
@@ -215,6 +236,13 @@ def audit_services_from_yaml(path: str, data: dict, raw_lines: list):
             if needle in strip_inline_comment(raw_lines[i - 1]):
                 return i
         return fallback
+
+    if data.get("include"):
+        findings.append(("HIGH", f"{path}:{find_line('include:', 1, 1)}", "Top-level Compose 'include:' imports external compose file(s) — audit included files explicitly"))
+
+    services = data.get("services")
+    if not isinstance(services, dict):
+        return findings
 
     for svc_name, cfg in services.items():
         if not isinstance(cfg, dict):
@@ -268,6 +296,13 @@ def audit_services_from_yaml(path: str, data: dict, raw_lines: list):
                     if reason:
                         findings.append(("MEDIUM", f"{path}:{find_line(str(p), svc_line, svc_line)}", f"[{svc_name}] {reason}: {p}"))
 
+        if cfg.get("extends"):
+            findings.append(("HIGH", f"{path}:{find_line('extends:', svc_line, svc_line)}", f"[{svc_name}] 'extends:' inherits configuration from external compose file — audit base file explicitly"))
+
+        devs = cfg.get("devices") or []
+        if isinstance(devs, list) and devs:
+            findings.append(("HIGH", f"{path}:{find_line('devices:', svc_line, svc_line)}", f"[{svc_name}] Host device passthrough declared ({len(devs)} device(s))"))
+
         vols = cfg.get("volumes") or []
         if isinstance(vols, list):
             for v in vols:
@@ -279,15 +314,25 @@ def audit_services_from_yaml(path: str, data: dict, raw_lines: list):
                             findings.append(("HIGH", f"{path}:{find_line('docker.sock', svc_line, svc_line)}", f"[{svc_name}] Writable docker.sock bind mount (long syntax)"))
                         else:
                             findings.append(("INFO", f"{path}:{find_line('docker.sock', svc_line, svc_line)}", f"[{svc_name}] Read-only docker.sock bind mount (long syntax)"))
+                    else:
+                        hm = classify_host_mount(src, ro)
+                        if hm:
+                            findings.append((hm[0], f"{path}:{find_line(src, svc_line, svc_line)}", f"[{svc_name}] {hm[1]}"))
                 else:
                     vs = str(v).strip()
+                    parts = vs.split(":")
+                    src = parts[0].strip() if parts else ""
+                    opts = parts[2].split(",") if len(parts) >= 3 else []
+                    ro = "ro" in [o.strip() for o in opts]
                     if any(sp in vs for sp in DOCKER_SOCK_PATHS):
-                        parts = vs.split(":")
-                        opts = parts[2].split(",") if len(parts) >= 3 else []
-                        if "ro" in [o.strip() for o in opts]:
+                        if ro:
                             findings.append(("INFO", f"{path}:{find_line('docker.sock', svc_line, svc_line)}", f"[{svc_name}] Read-only docker.sock mount (:ro)"))
                         else:
                             findings.append(("HIGH", f"{path}:{find_line('docker.sock', svc_line, svc_line)}", f"[{svc_name}] Writable docker.sock mount (consider :ro or socket proxy)"))
+                    elif len(parts) >= 2:
+                        hm = classify_host_mount(src, ro)
+                        if hm:
+                            findings.append((hm[0], f"{path}:{find_line(vs, svc_line, svc_line)}", f"[{svc_name}] {hm[1]}"))
 
         env = cfg.get("environment")
         env_pairs = []
@@ -365,6 +410,14 @@ def audit_services_from_fallback(path: str, services: dict):
                 if reason:
                     findings.append(("MEDIUM", f"{path}:{pln}", f"[{svc_name}] {reason}: {pval}"))
 
+        if "extends" in meta:
+            findings.append(("HIGH", f"{path}:{meta['extends'][1]}", f"[{svc_name}] 'extends:' inherits configuration from external compose file — audit base file explicitly"))
+
+        if "devices" in meta:
+            devs_list = meta["devices"][0] if isinstance(meta["devices"][0], list) else [meta["devices"][0]]
+            if devs_list:
+                findings.append(("HIGH", f"{path}:{meta['devices'][1]}", f"[{svc_name}] Host device passthrough declared ({len(devs_list)} device(s))"))
+
         vols_list = meta["volumes"][0] if "volumes" in meta and isinstance(meta["volumes"][0], list) else []
         for v_item in vols_list:
             vval, vln = v_item if isinstance(v_item, tuple) else (v_item, svc_line)
@@ -376,15 +429,25 @@ def audit_services_from_fallback(path: str, services: dict):
                         findings.append(("HIGH", f"{path}:{vln}", f"[{svc_name}] Writable docker.sock bind mount (long syntax)"))
                     else:
                         findings.append(("INFO", f"{path}:{vln}", f"[{svc_name}] Read-only docker.sock bind mount (long syntax)"))
+                else:
+                    hm = classify_host_mount(src, ro)
+                    if hm:
+                        findings.append((hm[0], f"{path}:{vln}", f"[{svc_name}] {hm[1]}"))
             else:
                 vs = str(vval).strip()
+                parts = vs.split(":")
+                src = parts[0].strip() if parts else ""
+                opts = parts[2].split(",") if len(parts) >= 3 else []
+                ro = "ro" in [o.strip() for o in opts]
                 if any(sp in vs for sp in DOCKER_SOCK_PATHS):
-                    parts = vs.split(":")
-                    opts = parts[2].split(",") if len(parts) >= 3 else []
-                    if "ro" in [o.strip() for o in opts]:
+                    if ro:
                         findings.append(("INFO", f"{path}:{vln}", f"[{svc_name}] Read-only docker.sock mount (:ro)"))
                     else:
                         findings.append(("HIGH", f"{path}:{vln}", f"[{svc_name}] Writable docker.sock mount (consider :ro or socket proxy)"))
+                elif len(parts) >= 2:
+                    hm = classify_host_mount(src, ro)
+                    if hm:
+                        findings.append((hm[0], f"{path}:{vln}", f"[{svc_name}] {hm[1]}"))
 
         env_list = meta["environment"][0] if "environment" in meta and isinstance(meta["environment"][0], list) else []
         for e_item in env_list:
@@ -420,12 +483,26 @@ def audit_file(path: str):
                 return audit_services_from_yaml(path, data, raw_lines)
         except Exception as e:
             return [("CRITICAL", f"{path}:0", f"YAML syntax error: {str(e).splitlines()[0]}")]
-    return audit_services_from_fallback(path, parse_compose_fallback(content))
+    fallback_findings = []
+    for idx, raw in enumerate(raw_lines, 1):
+        cl = strip_inline_comment(raw)
+        if cl and not cl.startswith(" ") and cl.strip().startswith("include:"):
+            fallback_findings.append(("HIGH", f"{path}:{idx}", "Top-level Compose 'include:' imports external compose file(s) — audit included files explicitly"))
+            break
+    return fallback_findings + audit_services_from_fallback(path, parse_compose_fallback(content))
+
+
+def build_docker_config_cmd(docker_bin: str, compose_file: str) -> list:
+    """Build docker compose config command that NEVER interpolates .env or shell env secrets."""
+    return [docker_bin, "compose", "--env-file", "/dev/null", "-f", compose_file, "config", "--no-interpolate", "-q"]
 
 
 def scrub_stderr(text: str) -> str:
     first = text.strip().splitlines()[0] if text.strip() else "invalid compose"
-    return STDERR_SECRET_RE.sub(r"\1[REDACTED]", first)[:180]
+    out = STDERR_URL_CREDS_RE.sub(r"\1[REDACTED]@", first)
+    out = STDERR_BEARER_RE.sub(r"\1 [REDACTED]", out)
+    out = STDERR_SECRET_RE.sub(r"\1[REDACTED]", out)
+    return out[:180]
 
 
 def main():
@@ -465,15 +542,22 @@ def main():
         is_safe_reg = (not os.path.islink(f)) and os.path.isfile(f) and stat.S_ISREG(os.lstat(f).st_mode)
         if has_docker and is_safe_reg:
             try:
-                r = subprocess.run([docker_bin, "compose", "-f", f, "config", "-q"], capture_output=True, text=True, timeout=15)
+                r = subprocess.run(
+                    build_docker_config_cmd(docker_bin, f),
+                    capture_output=True,
+                    text=True,
+                    timeout=15,
+                    stdin=subprocess.DEVNULL,
+                    env={"PATH": pinned_path},
+                )
                 if r.returncode != 0:
                     crit_high += 1
-                    print(f"  [CRITICAL] {f}:0  docker compose config -q failed: {scrub_stderr(r.stderr or r.stdout)}")
+                    print(f"  [CRITICAL] {f}:0  docker compose config --no-interpolate -q failed: {scrub_stderr(r.stderr or r.stdout)}")
                 else:
-                    print("  [OK] docker compose config -q: PASS")
+                    print("  [OK] docker compose config --no-interpolate -q: PASS")
             except subprocess.TimeoutExpired:
                 crit_high += 1
-                print(f"  [HIGH] {f}:0  docker compose config -q timed out")
+                print(f"  [HIGH] {f}:0  docker compose config --no-interpolate -q timed out")
         findings = audit_file(f)
         if not findings:
             print("  [OK] No issues detected")

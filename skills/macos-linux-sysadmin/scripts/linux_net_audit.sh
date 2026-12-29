@@ -6,6 +6,8 @@ set -uo pipefail
 
 redact_secrets() {
   sed -E \
+    -e 's|([a-zA-Z][a-zA-Z0-9+.-]*://)[^/@[:space:]:]*:[^/@[:space:]]+@|\1[REDACTED]@|g' \
+    -e 's/((^|[[:space:]])(-u|--user)([[:space:]]+|=))("[^"]*"|'\''[^'\'']*'\''|[^[:space:]]+)/\1[REDACTED]/g' \
     -e 's/((token|password|passwd|secret|api[_-]?key|access[_-]?key|auth)[[:space:]]*[=:][[:space:]]*)("[^"]*"|'\''[^'\'']*'\'')/\1[REDACTED]/Ig' \
     -e 's/((token|password|passwd|secret|api[_-]?key|access[_-]?key|auth)[[:space:]]*[=:][[:space:]]*)[^[:space:]"'\'']+/\1[REDACTED]/Ig' \
     -e 's/(Bearer[[:space:]]+)[A-Za-z0-9._~+\/-]+=*/\1[REDACTED]/Ig' \

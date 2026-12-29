@@ -9,6 +9,7 @@ description: "macOS & Linux systems engineering, daemon/launchd/systemd hardenin
 Before claiming network, DNS, VPN, firewall, or service facts, run the matching read-only script (zero writes, zero sudo, zero secret reads):
 - **macOS:** `__SCRIPT_PREFIX__/oc-mac-net-audit`
 - **Linux (Debian/Ubuntu/server):** `__SCRIPT_PREFIX__/oc-linux-net-audit`
+- **Read-only syntax checks (`.sh`/`.bash`/`.zsh`/`.plist`):** `__SCRIPT_PREFIX__/oc-syntax-check <file>` (replaces raw `bash -n`/`zsh -n`/`plutil -lint` in RO subagents)
 Always verify the **active running config path** from `ps aux` / `launchctl` / `systemctl cat` — NEVER assume unused `/opt/homebrew/etc/` stock templates are active.
 
 ## 2. Ground Truth & Effective Merged State

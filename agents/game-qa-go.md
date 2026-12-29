@@ -29,7 +29,34 @@ permissions:
     resource: "git diff"
     effect: allow
   - action: shell
-    resource: "git diff *"
+    resource: "git diff --stat"
+    effect: allow
+  - action: shell
+    resource: "git diff --cached"
+    effect: allow
+  - action: shell
+    resource: "git diff --cached --stat"
+    effect: allow
+  - action: shell
+    resource: "git diff --staged"
+    effect: allow
+  - action: shell
+    resource: "git diff --staged --stat"
+    effect: allow
+  - action: shell
+    resource: "git diff --name-only"
+    effect: allow
+  - action: shell
+    resource: "git diff --name-status"
+    effect: allow
+  - action: shell
+    resource: "git diff HEAD"
+    effect: allow
+  - action: shell
+    resource: "git diff HEAD --stat"
+    effect: allow
+  - action: shell
+    resource: "git diff HEAD --name-only"
     effect: allow
   - action: shell
     resource: "git log"
@@ -50,15 +77,6 @@ permissions:
     resource: "stat *"
     effect: allow
   - action: shell
-    resource: "zsh -n *"
-    effect: allow
-  - action: shell
-    resource: "bash -n *"
-    effect: allow
-  - action: shell
-    resource: "plutil -lint *"
-    effect: allow
-  - action: shell
     resource: "__SCRIPT_PREFIX__/oc-mac-net-audit"
     effect: allow
   - action: shell
@@ -74,6 +92,9 @@ permissions:
     resource: "__SCRIPT_PREFIX__/oc-injection-scan *"
     effect: allow
   - action: shell
+    resource: "__SCRIPT_PREFIX__/oc-syntax-check *"
+    effect: allow
+  - action: shell
     resource: "*>*"
     effect: deny
   - action: shell
@@ -87,6 +108,9 @@ permissions:
     effect: deny
   - action: shell
     resource: "git diff *--textconv*"
+    effect: deny
+  - action: shell
+    resource: "git diff */dev/null*"
     effect: deny
   - action: shell
     resource: "git log *--output*"

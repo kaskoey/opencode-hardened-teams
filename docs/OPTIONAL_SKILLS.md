@@ -22,4 +22,6 @@ If your projects heavily use browser debugging or Cloudflare Workers, these upst
 - **Cloudflare Skills** (`workers-best-practices`, `wrangler`) — from the official Cloudflare skills repository (`github.com/cloudflare/skills`).
 - **Modern Web Guidance** (`modern-web-guidance`) — for up-to-date native web APIs.
 
+**Skill allowlist note (`skill.use`):** Layer 1 `policies` deny unknown skills (`skill.use: * -> deny`) and allow only the 6 bundled skills by default (blocking untrusted repo-bundled `.opencode/skills/*`). When you install any optional skill above globally, whitelist it explicitly with repeatable `--allow-skill <name>` flags in `./install.sh --apply` and `sudo ./system-hardening.sh --apply`.
+
 **Rule of thumb (from Paper 3, `arXiv:2607.00911`):** Only install skills you actively use, since every installed skill loads its YAML frontmatter into every session.
