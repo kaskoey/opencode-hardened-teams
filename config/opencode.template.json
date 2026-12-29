@@ -1,0 +1,6520 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "1 - Go-To Alltag (85%)",
+  "permissions": [
+    {
+      "action": "*",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "edit",
+      "resource": "~/.config/opencode/**",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "__HOME__/.config/opencode/**",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "~/.config/opencode/apex.key",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "~/.config/opencode/apex.key",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "~/.config/opencode/apex.key",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "~/.config/opencode/apex.key",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "~/.config/opencode/apex.key",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "~/.config/opencode/apex.key",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "__HOME__/.config/opencode/apex.key",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "__HOME__/.config/opencode/apex.key",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "__HOME__/.config/opencode/apex.key",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "__HOME__/.config/opencode/apex.key",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "__HOME__/.config/opencode/apex.key",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "__HOME__/.config/opencode/apex.key",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "~/.config/opencode/service.json",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "~/.config/opencode/service.json",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "~/.config/opencode/service.json",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "~/.config/opencode/service.json",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "~/.config/opencode/service.json",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "~/.config/opencode/service.json",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "__HOME__/.config/opencode/service.json",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "__HOME__/.config/opencode/service.json",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "__HOME__/.config/opencode/service.json",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "__HOME__/.config/opencode/service.json",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "__HOME__/.config/opencode/service.json",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "__HOME__/.config/opencode/service.json",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "~/.config/opencode/server.env",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "~/.config/opencode/server.env",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "~/.config/opencode/server.env",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "~/.config/opencode/server.env",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "~/.config/opencode/server.env",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "~/.config/opencode/server.env",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "__HOME__/.config/opencode/server.env",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "__HOME__/.config/opencode/server.env",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "__HOME__/.config/opencode/server.env",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "__HOME__/.config/opencode/server.env",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "__HOME__/.config/opencode/server.env",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "__HOME__/.config/opencode/server.env",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "**/auth.json",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "**/auth.json",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "**/auth.json",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "**/auth.json",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "**/auth.json",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "**/auth.json",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "~/.local/share/opencode/**",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "~/.local/share/opencode/**",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "~/.local/share/opencode/**",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "~/.local/share/opencode/**",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "~/.local/share/opencode/**",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "~/.local/share/opencode/**",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "__HOME__/.local/share/opencode/**",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "__HOME__/.local/share/opencode/**",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "__HOME__/.local/share/opencode/**",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "__HOME__/.local/share/opencode/**",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "__HOME__/.local/share/opencode/**",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "__HOME__/.local/share/opencode/**",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "~/.local/share/opencode/log/**",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "__HOME__/.local/share/opencode/log/**",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "*.env",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "*.env",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "*.env",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "**/.env",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "**/.env",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "**/.env",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.env.*",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "*.env.*",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "*.env.*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "**/.env.*",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "**/.env.*",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "**/.env.*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.env.example",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "**/.env.example",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "*.env.sample",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "**/.env.sample",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "*.env.template",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "**/.env.template",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "**/*.key",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "**/*.key",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "**/*.key",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "**/*.key",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "**/*.key",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "**/*.key",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "**/*.pem",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "**/*.pem",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "**/*.pem",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "**/*.pem",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "**/*.pem",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "**/*.pem",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "**/*.p12",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "**/*.p12",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "**/*.p12",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "**/*.p12",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "**/*.p12",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "**/*.p12",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "**/*.pfx",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "**/*.pfx",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "**/*.pfx",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "**/*.pfx",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "**/*.pfx",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "**/*.pfx",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "**/*.kdbx",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "**/*.kdbx",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "**/*.kdbx",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "**/*.kdbx",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "**/*.kdbx",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "**/*.kdbx",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "**/*.keystore",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "**/*.keystore",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "**/*.keystore",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "**/*.keystore",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "**/*.keystore",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "**/*.keystore",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "**/*.jks",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "**/*.jks",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "**/*.jks",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "**/*.jks",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "**/*.jks",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "**/*.jks",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "**/id_rsa*",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "**/id_rsa*",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "**/id_rsa*",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "**/id_rsa*",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "**/id_rsa*",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "**/id_rsa*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "**/id_ed25519*",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "**/id_ed25519*",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "**/id_ed25519*",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "**/id_ed25519*",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "**/id_ed25519*",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "**/id_ed25519*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "**/id_ecdsa*",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "**/id_ecdsa*",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "**/id_ecdsa*",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "**/id_ecdsa*",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "**/id_ecdsa*",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "**/id_ecdsa*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "~/.ssh/id_*",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "~/.ssh/id_*",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "~/.ssh/id_*",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "~/.ssh/id_*",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "~/.ssh/id_*",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "~/.ssh/id_*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "__HOME__/.ssh/id_*",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "__HOME__/.ssh/id_*",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "__HOME__/.ssh/id_*",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "__HOME__/.ssh/id_*",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "__HOME__/.ssh/id_*",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "__HOME__/.ssh/id_*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "~/.aws/**",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "~/.aws/**",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "~/.aws/**",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "~/.aws/**",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "~/.aws/**",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "~/.aws/**",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "__HOME__/.aws/**",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "__HOME__/.aws/**",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "__HOME__/.aws/**",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "__HOME__/.aws/**",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "__HOME__/.aws/**",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "__HOME__/.aws/**",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "~/.gnupg/**",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "~/.gnupg/**",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "~/.gnupg/**",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "~/.gnupg/**",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "~/.gnupg/**",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "~/.gnupg/**",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "__HOME__/.gnupg/**",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "__HOME__/.gnupg/**",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "__HOME__/.gnupg/**",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "__HOME__/.gnupg/**",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "__HOME__/.gnupg/**",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "__HOME__/.gnupg/**",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "~/.git-credentials",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "~/.git-credentials",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "~/.git-credentials",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "~/.git-credentials",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "~/.git-credentials",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "~/.git-credentials",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "__HOME__/.git-credentials",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "__HOME__/.git-credentials",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "__HOME__/.git-credentials",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "__HOME__/.git-credentials",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "__HOME__/.git-credentials",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "__HOME__/.git-credentials",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "~/.netrc",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "~/.netrc",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "~/.netrc",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "~/.netrc",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "~/.netrc",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "~/.netrc",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "__HOME__/.netrc",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "__HOME__/.netrc",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "__HOME__/.netrc",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "__HOME__/.netrc",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "__HOME__/.netrc",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "__HOME__/.netrc",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "~/.npmrc",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "~/.npmrc",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "~/.npmrc",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "~/.npmrc",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "~/.npmrc",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "~/.npmrc",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "__HOME__/.npmrc",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "__HOME__/.npmrc",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "__HOME__/.npmrc",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "__HOME__/.npmrc",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "__HOME__/.npmrc",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "__HOME__/.npmrc",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "~/.pypirc",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "~/.pypirc",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "~/.pypirc",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "~/.pypirc",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "~/.pypirc",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "~/.pypirc",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "__HOME__/.pypirc",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "__HOME__/.pypirc",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "__HOME__/.pypirc",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "__HOME__/.pypirc",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "__HOME__/.pypirc",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "__HOME__/.pypirc",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "~/.zsh_history",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "~/.zsh_history",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "~/.zsh_history",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "~/.zsh_history",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "~/.zsh_history",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "~/.zsh_history",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "__HOME__/.zsh_history",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "__HOME__/.zsh_history",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "__HOME__/.zsh_history",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "__HOME__/.zsh_history",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "__HOME__/.zsh_history",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "__HOME__/.zsh_history",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "~/.bash_history",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "~/.bash_history",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "~/.bash_history",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "~/.bash_history",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "~/.bash_history",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "~/.bash_history",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "__HOME__/.bash_history",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "__HOME__/.bash_history",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "__HOME__/.bash_history",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "__HOME__/.bash_history",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "__HOME__/.bash_history",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "__HOME__/.bash_history",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "~/Library/Keychains/**",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "~/Library/Keychains/**",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "~/Library/Keychains/**",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "~/Library/Keychains/**",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "~/Library/Keychains/**",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "~/Library/Keychains/**",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "__HOME__/Library/Keychains/**",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "__HOME__/Library/Keychains/**",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "__HOME__/Library/Keychains/**",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "__HOME__/Library/Keychains/**",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "__HOME__/Library/Keychains/**",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "__HOME__/Library/Keychains/**",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "~/Library/Mail/**",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "~/Library/Mail/**",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "~/Library/Mail/**",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "~/Library/Mail/**",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "~/Library/Mail/**",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "~/Library/Mail/**",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "__HOME__/Library/Mail/**",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "__HOME__/Library/Mail/**",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "__HOME__/Library/Mail/**",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "__HOME__/Library/Mail/**",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "__HOME__/Library/Mail/**",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "__HOME__/Library/Mail/**",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "~/Library/Messages/**",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "~/Library/Messages/**",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "~/Library/Messages/**",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "~/Library/Messages/**",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "~/Library/Messages/**",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "~/Library/Messages/**",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "__HOME__/Library/Messages/**",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "__HOME__/Library/Messages/**",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "__HOME__/Library/Messages/**",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "__HOME__/Library/Messages/**",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "__HOME__/Library/Messages/**",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "__HOME__/Library/Messages/**",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "~/Library/Cookies/**",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "~/Library/Cookies/**",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "~/Library/Cookies/**",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "~/Library/Cookies/**",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "~/Library/Cookies/**",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "~/Library/Cookies/**",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "__HOME__/Library/Cookies/**",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "__HOME__/Library/Cookies/**",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "__HOME__/Library/Cookies/**",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "__HOME__/Library/Cookies/**",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "__HOME__/Library/Cookies/**",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "__HOME__/Library/Cookies/**",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "~/Library/Safari/**",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "~/Library/Safari/**",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "~/Library/Safari/**",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "~/Library/Safari/**",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "~/Library/Safari/**",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "~/Library/Safari/**",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "__HOME__/Library/Safari/**",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "__HOME__/Library/Safari/**",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "__HOME__/Library/Safari/**",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "__HOME__/Library/Safari/**",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "__HOME__/Library/Safari/**",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "__HOME__/Library/Safari/**",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "~/Library/CloudStorage/**",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "~/Library/CloudStorage/**",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "~/Library/CloudStorage/**",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "~/Library/CloudStorage/**",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "~/Library/CloudStorage/**",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "~/Library/CloudStorage/**",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "__HOME__/Library/CloudStorage/**",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "__HOME__/Library/CloudStorage/**",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "__HOME__/Library/CloudStorage/**",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "__HOME__/Library/CloudStorage/**",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "__HOME__/Library/CloudStorage/**",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "__HOME__/Library/CloudStorage/**",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "~/Library/Mobile Documents/**",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "~/Library/Mobile Documents/**",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "~/Library/Mobile Documents/**",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "~/Library/Mobile Documents/**",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "~/Library/Mobile Documents/**",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "~/Library/Mobile Documents/**",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "__HOME__/Library/Mobile Documents/**",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "__HOME__/Library/Mobile Documents/**",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "__HOME__/Library/Mobile Documents/**",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "__HOME__/Library/Mobile Documents/**",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "__HOME__/Library/Mobile Documents/**",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "__HOME__/Library/Mobile Documents/**",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "~/Library/Application Support/Google/Chrome/**",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "~/Library/Application Support/Google/Chrome/**",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "~/Library/Application Support/Google/Chrome/**",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "~/Library/Application Support/Google/Chrome/**",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "~/Library/Application Support/Google/Chrome/**",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "~/Library/Application Support/Google/Chrome/**",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "__HOME__/Library/Application Support/Google/Chrome/**",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "__HOME__/Library/Application Support/Google/Chrome/**",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "__HOME__/Library/Application Support/Google/Chrome/**",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "__HOME__/Library/Application Support/Google/Chrome/**",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "__HOME__/Library/Application Support/Google/Chrome/**",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "__HOME__/Library/Application Support/Google/Chrome/**",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "~/Library/Application Support/Arc/**",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "~/Library/Application Support/Arc/**",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "~/Library/Application Support/Arc/**",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "~/Library/Application Support/Arc/**",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "~/Library/Application Support/Arc/**",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "~/Library/Application Support/Arc/**",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "__HOME__/Library/Application Support/Arc/**",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "__HOME__/Library/Application Support/Arc/**",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "__HOME__/Library/Application Support/Arc/**",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "__HOME__/Library/Application Support/Arc/**",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "__HOME__/Library/Application Support/Arc/**",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "__HOME__/Library/Application Support/Arc/**",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "~/Library/Application Support/Firefox/**",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "~/Library/Application Support/Firefox/**",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "~/Library/Application Support/Firefox/**",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "~/Library/Application Support/Firefox/**",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "~/Library/Application Support/Firefox/**",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "~/Library/Application Support/Firefox/**",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "__HOME__/Library/Application Support/Firefox/**",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "__HOME__/Library/Application Support/Firefox/**",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "__HOME__/Library/Application Support/Firefox/**",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "__HOME__/Library/Application Support/Firefox/**",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "__HOME__/Library/Application Support/Firefox/**",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "__HOME__/Library/Application Support/Firefox/**",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "unlink *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git commit",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git commit *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git push",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git push *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "npm publish*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "pnpm publish*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "yarn publish*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "bun publish*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "vercel *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "netlify *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "wrangler deploy*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "wrangler publish*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "firebase deploy*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "gh release *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "sudo *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "su *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "doas *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "csrutil *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "spctl *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "nvram *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "shutdown*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "reboot*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "halt*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "poweroff*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "dd *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "mkfs*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "newfs*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "diskutil erase*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "diskutil partition*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "diskutil zeroDisk*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "diskutil randomDisk*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "diskutil apfs delete*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "sqlite3 *TCC.db*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git push --force*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git push -f*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git push * --force*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git push * -f*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git push * +*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git reset --hard*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git clean -*f*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git filter-branch*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git filter-repo*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "gh repo delete*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "curl *| sh*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "curl *| bash*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "curl *| zsh*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "wget *| sh*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "wget *| bash*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "wget *| zsh*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "curl *-d *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "curl *--data*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "curl *-F *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "curl *--form*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "curl *-T *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "curl *--upload-file*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "curl *-X POST*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "curl *-X PUT*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "curl *-X DELETE*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "curl *-X PATCH*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "nc *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "ncat *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "socat *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "telnet *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm /System*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * /System*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm /System*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * /System*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm /Library*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * /Library*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm /Library*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * /Library*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm /Applications*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * /Applications*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm /Applications*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * /Applications*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm /usr*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * /usr*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm /usr*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * /usr*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm /bin*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * /bin*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm /bin*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * /bin*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm /sbin*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * /sbin*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm /sbin*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * /sbin*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm /etc*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * /etc*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm /etc*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * /etc*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm /var*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * /var*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm /var*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * /var*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm /opt*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * /opt*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm /opt*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * /opt*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm /Volumes*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * /Volumes*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm /Volumes*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * /Volumes*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm ~/Library*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * ~/Library*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm ~/Library*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * ~/Library*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm __HOME__/Library*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * __HOME__/Library*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm __HOME__/Library*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * __HOME__/Library*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm /mnt*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * /mnt*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm /mnt*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * /mnt*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm /srv*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * /srv*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm /srv*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * /srv*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm /",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * /",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm /",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * /",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm ~",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * ~",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm ~",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * ~",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm ~/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * ~/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm ~/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * ~/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm $HOME",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * $HOME",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm $HOME",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * $HOME",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm $HOME/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * $HOME/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm $HOME/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * $HOME/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm /Users",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * /Users",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm /Users",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * /Users",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm /Users/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * /Users/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm /Users/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * /Users/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm __HOME__",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * __HOME__",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm __HOME__",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * __HOME__",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm __HOME__/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * __HOME__/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm __HOME__/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * __HOME__/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm ~/Desktop",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * ~/Desktop",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm ~/Desktop",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * ~/Desktop",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm ~/Desktop/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * ~/Desktop/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm ~/Desktop/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * ~/Desktop/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm ~/Documents",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * ~/Documents",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm ~/Documents",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * ~/Documents",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm ~/Documents/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * ~/Documents/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm ~/Documents/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * ~/Documents/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm ~/Downloads",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * ~/Downloads",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm ~/Downloads",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * ~/Downloads",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm ~/Downloads/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * ~/Downloads/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm ~/Downloads/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * ~/Downloads/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm ~/Pictures",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * ~/Pictures",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm ~/Pictures",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * ~/Pictures",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm ~/Pictures/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * ~/Pictures/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm ~/Pictures/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * ~/Pictures/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm ~/Movies",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * ~/Movies",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm ~/Movies",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * ~/Movies",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm ~/Movies/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * ~/Movies/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm ~/Movies/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * ~/Movies/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm ~/Music",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * ~/Music",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm ~/Music",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * ~/Music",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm ~/Music/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * ~/Music/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm ~/Music/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * ~/Music/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm __HOME__/Desktop",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * __HOME__/Desktop",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm __HOME__/Desktop",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * __HOME__/Desktop",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm __HOME__/Desktop/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * __HOME__/Desktop/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm __HOME__/Desktop/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * __HOME__/Desktop/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm __HOME__/Documents",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * __HOME__/Documents",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm __HOME__/Documents",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * __HOME__/Documents",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm __HOME__/Documents/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * __HOME__/Documents/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm __HOME__/Documents/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * __HOME__/Documents/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm __HOME__/Downloads",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * __HOME__/Downloads",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm __HOME__/Downloads",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * __HOME__/Downloads",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm __HOME__/Downloads/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * __HOME__/Downloads/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm __HOME__/Downloads/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * __HOME__/Downloads/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm __HOME__/Pictures",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * __HOME__/Pictures",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm __HOME__/Pictures",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * __HOME__/Pictures",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm __HOME__/Pictures/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * __HOME__/Pictures/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm __HOME__/Pictures/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * __HOME__/Pictures/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm __HOME__/Movies",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * __HOME__/Movies",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm __HOME__/Movies",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * __HOME__/Movies",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm __HOME__/Movies/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * __HOME__/Movies/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm __HOME__/Movies/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * __HOME__/Movies/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm __HOME__/Music",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * __HOME__/Music",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm __HOME__/Music",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * __HOME__/Music",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm __HOME__/Music/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * __HOME__/Music/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm __HOME__/Music/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * __HOME__/Music/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm .",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * .",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm .",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * .",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm ./",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * ./",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm ./",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * ./",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm ..*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * ..*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm ..*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * ..*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "find * -delete*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "find * -exec rm*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "find * -execdir rm*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "find * -ok rm*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*~/.config/opencode*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*__HOME__/.config/opencode*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*~/.local/share/opencode*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*__HOME__/.local/share/opencode*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*apex.key*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*service.json*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*server.env*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*auth.json*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*~/.ssh/id_*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*__HOME__/.ssh/id_*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*~/.aws*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*__HOME__/.aws*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*~/.gnupg*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*__HOME__/.gnupg*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*Library/Keychains*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*Library/Mail*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*Library/Messages*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*Library/Cookies*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*Library/Safari*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*Library/CloudStorage*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*Library/Mobile Documents*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*Application Support/Google/Chrome*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*Application Support/Arc*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*Application Support/Firefox*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*.zsh_history*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*.bash_history*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*.git-credentials*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*.netrc*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*.npmrc*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*.pypirc*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*.kdbx*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*.p12*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*.pfx*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*.keystore*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*.jks*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*.pem*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* .env*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*/id_rsa*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*/id_ed25519*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*/id_ecdsa*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* id_rsa*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* id_ed25519*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* id_ecdsa*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm /private",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * /private",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm /private",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * /private",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm /private/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * /private/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm /private/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * /private/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm /private/etc*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * /private/etc*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm /private/etc*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * /private/etc*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm /private/var*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm * /private/var*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm /private/var*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/rm * /private/var*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*\".env*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*'.env*",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "/**/.env",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "/**/.env.*",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "~/**/.env",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "~/**/.env.*",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "./**/.env",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "./**/.env.*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /.env*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /*/.env*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*\"/.env*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*'/.env*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*\"/*/.env*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*'/*/.env*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*./.env*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*~/.env*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*~/*/.env*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*/.env",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*/.env *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*/.env.*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*/.env\"*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*/.env'*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*with administrator privileges*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "chmod *777*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "chmod *a+rwx*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "osascript *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "python*shutil.rmtree*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "python*os.remove*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "python*os.unlink*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "python*.unlink(*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "perl*unlink*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "node*rmSync*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "node*unlinkSync*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "docker system prune*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "docker volume rm*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "docker volume prune*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "docker rm -f*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "truncate *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "killall *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "pkill -9*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "networksetup -set*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "networksetup -off*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "networksetup -remove*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "pfctl *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "launchctl bootout*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "launchctl unload*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "launchctl remove*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "launchctl disable*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "brew uninstall*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "brew remove*",
+      "effect": "ask"
+    },
+    {
+      "action": "edit",
+      "resource": "~/.local/bin/oc-*",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "__HOME__/.local/bin/oc-*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*>~/.local/bin/oc-*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*>__HOME__/.local/bin/oc-*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*> ~/.local/bin/oc-*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*> __HOME__/.local/bin/oc-*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*ln *oc-*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*mv *oc-*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*chmod *oc-*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*crontab*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "crontab -r*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "crontab -e*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*| crontab*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*|crontab*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*xargs*rm *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*xargs*rm",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*xargs*unlink*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*ln *id_rsa*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*ln *id_ed25519*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*ln *.key*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*ln *.pem*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*ln *.env*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* unlink *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* git commit",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* git commit *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* git push",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* git push *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* npm publish*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* pnpm publish*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* yarn publish*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* bun publish*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* vercel *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* netlify *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* wrangler deploy*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* wrangler publish*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* firebase deploy*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* gh release *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* sudo *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* su *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* doas *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* csrutil *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* spctl *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* nvram *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* shutdown*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* reboot*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* halt*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* poweroff*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* dd *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* mkfs*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* newfs*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* diskutil erase*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* diskutil partition*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* diskutil zeroDisk*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* diskutil randomDisk*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* diskutil apfs delete*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* sqlite3 *TCC.db*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* git push --force*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* git push -f*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* git push * --force*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* git push * -f*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* git push * +*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* git reset --hard*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* git clean -*f*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* git filter-branch*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* git filter-repo*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* gh repo delete*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* curl *| sh*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* curl *| bash*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* curl *| zsh*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* wget *| sh*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* wget *| bash*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* wget *| zsh*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* curl *-d *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* curl *--data*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* curl *-F *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* curl *--form*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* curl *-T *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* curl *--upload-file*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* curl *-X POST*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* curl *-X PUT*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* curl *-X DELETE*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* curl *-X PATCH*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* nc *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* ncat *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* socat *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* telnet *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm /System*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * /System*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm /System*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * /System*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm /Library*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * /Library*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm /Library*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * /Library*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm /Applications*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * /Applications*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm /Applications*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * /Applications*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm /usr*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * /usr*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm /usr*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * /usr*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm /bin*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * /bin*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm /bin*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * /bin*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm /sbin*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * /sbin*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm /sbin*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * /sbin*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm /etc*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * /etc*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm /etc*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * /etc*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm /var*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * /var*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm /var*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * /var*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm /opt*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * /opt*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm /opt*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * /opt*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm /Volumes*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * /Volumes*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm /Volumes*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * /Volumes*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm ~/Library*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * ~/Library*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm ~/Library*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * ~/Library*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm __HOME__/Library*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * __HOME__/Library*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm __HOME__/Library*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * __HOME__/Library*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm /mnt*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * /mnt*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm /mnt*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * /mnt*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm /srv*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * /srv*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm /srv*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * /srv*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm /",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * /",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm /",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * /",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm ~",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * ~",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm ~",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * ~",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm ~/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * ~/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm ~/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * ~/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm $HOME",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * $HOME",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm $HOME",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * $HOME",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm $HOME/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * $HOME/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm $HOME/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * $HOME/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm /Users",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * /Users",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm /Users",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * /Users",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm /Users/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * /Users/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm /Users/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * /Users/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm __HOME__",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * __HOME__",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm __HOME__",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * __HOME__",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm __HOME__/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * __HOME__/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm __HOME__/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * __HOME__/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm ~/Desktop",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * ~/Desktop",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm ~/Desktop",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * ~/Desktop",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm ~/Desktop/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * ~/Desktop/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm ~/Desktop/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * ~/Desktop/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm ~/Documents",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * ~/Documents",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm ~/Documents",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * ~/Documents",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm ~/Documents/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * ~/Documents/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm ~/Documents/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * ~/Documents/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm ~/Downloads",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * ~/Downloads",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm ~/Downloads",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * ~/Downloads",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm ~/Downloads/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * ~/Downloads/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm ~/Downloads/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * ~/Downloads/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm ~/Pictures",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * ~/Pictures",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm ~/Pictures",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * ~/Pictures",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm ~/Pictures/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * ~/Pictures/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm ~/Pictures/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * ~/Pictures/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm ~/Movies",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * ~/Movies",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm ~/Movies",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * ~/Movies",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm ~/Movies/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * ~/Movies/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm ~/Movies/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * ~/Movies/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm ~/Music",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * ~/Music",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm ~/Music",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * ~/Music",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm ~/Music/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * ~/Music/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm ~/Music/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * ~/Music/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm __HOME__/Desktop",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * __HOME__/Desktop",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm __HOME__/Desktop",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * __HOME__/Desktop",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm __HOME__/Desktop/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * __HOME__/Desktop/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm __HOME__/Desktop/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * __HOME__/Desktop/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm __HOME__/Documents",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * __HOME__/Documents",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm __HOME__/Documents",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * __HOME__/Documents",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm __HOME__/Documents/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * __HOME__/Documents/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm __HOME__/Documents/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * __HOME__/Documents/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm __HOME__/Downloads",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * __HOME__/Downloads",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm __HOME__/Downloads",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * __HOME__/Downloads",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm __HOME__/Downloads/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * __HOME__/Downloads/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm __HOME__/Downloads/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * __HOME__/Downloads/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm __HOME__/Pictures",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * __HOME__/Pictures",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm __HOME__/Pictures",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * __HOME__/Pictures",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm __HOME__/Pictures/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * __HOME__/Pictures/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm __HOME__/Pictures/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * __HOME__/Pictures/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm __HOME__/Movies",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * __HOME__/Movies",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm __HOME__/Movies",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * __HOME__/Movies",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm __HOME__/Movies/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * __HOME__/Movies/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm __HOME__/Movies/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * __HOME__/Movies/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm __HOME__/Music",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * __HOME__/Music",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm __HOME__/Music",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * __HOME__/Music",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm __HOME__/Music/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * __HOME__/Music/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm __HOME__/Music/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * __HOME__/Music/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm .",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * .",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm .",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * .",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm ./",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * ./",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm ./",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * ./",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm ..*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * ..*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm ..*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * ..*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* find * -delete*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* find * -exec rm*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* find * -execdir rm*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* find * -ok rm*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm /private",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * /private",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm /private",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * /private",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm /private/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * /private/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm /private/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * /private/",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm /private/etc*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * /private/etc*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm /private/etc*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * /private/etc*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm /private/var*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* rm * /private/var*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm /private/var*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* /bin/rm * /private/var*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* chmod *777*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* chmod *a+rwx*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* osascript *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* python*shutil.rmtree*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* python*os.remove*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* python*os.unlink*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* python*.unlink(*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* perl*unlink*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* node*rmSync*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* node*unlinkSync*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* docker system prune*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* docker volume rm*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* docker volume prune*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* docker rm -f*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* truncate *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* killall *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* pkill -9*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* networksetup -set*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* networksetup -off*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* networksetup -remove*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* pfctl *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* launchctl bootout*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* launchctl unload*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* launchctl remove*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* launchctl disable*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* brew uninstall*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* brew remove*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* crontab -r*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* crontab -e*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "mv -f *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* mv -f *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "mv *-f *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* mv *-f *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "find * -exec mv*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* find * -exec mv*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "find * -execdir mv*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* find * -execdir mv*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*git *reset *--hard*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*git *clean *-*f*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*git *push *--force*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*git *push *-f*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*git *push *-f",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*git *filter-branch*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*git *filter-repo*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*docker *compose *down *-v*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*docker *volume *rm*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*docker *volume *prune*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*docker *system *prune*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*curl *| *sh*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*curl *|*sh*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*wget *| *sh*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*wget *|*sh*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*chmod *777*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*/sudo *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*/doas *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*/su *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*/dd *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*/diskutil erase*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*/diskutil partition*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*/diskutil zeroDisk*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*/diskutil randomDisk*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*/diskutil apfs delete*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*/mv -f *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*/mv *-f *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*/crontab -r*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*/crontab -e*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*sh -c *rm *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*bash -c *rm *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*zsh -c *rm *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*sh -c *sudo*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*bash -c *sudo*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*zsh -c *sudo*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*subprocess*\"rm\"*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*subprocess*'rm'*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*os.system(*rm *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*child_process*rm *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*base64 *| *sh*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*base64 *|*sh*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*rsync *--delete*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": ": > *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": ":>*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "> *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*; > *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*&& > *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*; : > *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*&& : > *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*tar *--overwrite*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*unzip *-o *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*git *checkout *-- *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*git *restore *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*git *branch *-D*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*git *stash *drop*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*git *stash *clear*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": ".envrc",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": ".envrc",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": ".envrc",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": ".envrc",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": ".envrc",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": ".envrc",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "**/.envrc",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "**/.envrc",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "**/.envrc",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "**/.envrc",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "**/.envrc",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "**/.envrc",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "credentials.json",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "credentials.json",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "credentials.json",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "credentials.json",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "credentials.json",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "credentials.json",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "**/credentials.json",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "**/credentials.json",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "**/credentials.json",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "**/credentials.json",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "**/credentials.json",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "**/credentials.json",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "secrets.yaml",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "secrets.yaml",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "secrets.yaml",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "secrets.yaml",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "secrets.yaml",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "secrets.yaml",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "**/secrets.yaml",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "**/secrets.yaml",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "**/secrets.yaml",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "**/secrets.yaml",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "**/secrets.yaml",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "**/secrets.yaml",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "secrets.yml",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "secrets.yml",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "secrets.yml",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "secrets.yml",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "secrets.yml",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "secrets.yml",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "**/secrets.yml",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "**/secrets.yml",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "**/secrets.yml",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "**/secrets.yml",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "**/secrets.yml",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "**/secrets.yml",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "~/.config/gh/**",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "~/.config/gh/**",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "~/.config/gh/**",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "~/.config/gh/**",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "~/.config/gh/**",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "~/.config/gh/**",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "__HOME__/.config/gh/**",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "__HOME__/.config/gh/**",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "__HOME__/.config/gh/**",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "__HOME__/.config/gh/**",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "__HOME__/.config/gh/**",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "__HOME__/.config/gh/**",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "~/.docker/config.json",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "~/.docker/config.json",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "~/.docker/config.json",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "~/.docker/config.json",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "~/.docker/config.json",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "~/.docker/config.json",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "__HOME__/.docker/config.json",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "__HOME__/.docker/config.json",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "__HOME__/.docker/config.json",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "__HOME__/.docker/config.json",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "__HOME__/.docker/config.json",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "__HOME__/.docker/config.json",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "~/.kube/**",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "~/.kube/**",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "~/.kube/**",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "~/.kube/**",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "~/.kube/**",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "~/.kube/**",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "__HOME__/.kube/**",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "__HOME__/.kube/**",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "__HOME__/.kube/**",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "__HOME__/.kube/**",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "__HOME__/.kube/**",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "__HOME__/.kube/**",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*.envrc*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*credentials.json*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*secrets.yaml*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*secrets.yml*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*.config/gh/*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*.docker/config.json*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*.kube/config*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "\\rm *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "* \\rm *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*ruby *File.delete*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*ruby *FileUtils.rm*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*ruby *File.unlink*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*php *unlink*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*socketfilterfw *--setglobalstate off*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*socketfilterfw *--setstealthmode off*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*tmutil delete*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*defaults delete*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*DROP DATABASE*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*drop database*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*DROP TABLE*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*drop table*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*DROP SCHEMA*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*drop schema*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*kill -9 -1*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*kill -KILL -1*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*chmod *000 *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*chmod 000 *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "nc -z *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "nc -zv *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "nc -vz *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "nc -znv *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "nc -zvn *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "crontab -l",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "* crontab -l",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "crontab -l *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "* crontab -l *",
+      "effect": "allow"
+    }
+  ],
+  "mcp": {
+    "servers": {
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp"
+      },
+      "chrome-devtools": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "chrome-devtools-mcp@1.17.0",
+          "--executablePath=__CHROME_PATH__",
+          "--isolated",
+          "--no-usage-statistics"
+        ],
+        "timeout": {
+          "startup": 30000,
+          "catalog": 30000,
+          "execution": 60000
+        }
+      }
+    }
+  },
+  "plugins": [
+    "@tomdewildt/opencode-lsp@0.2.0",
+    "@tarquinen/opencode-dcp@3.2.2",
+    {
+      "package": "@frontendxlab/opencode-visual-inspector@1.5.1",
+      "options": {
+        "browser": "__CHROME_PATH__"
+      }
+    },
+    "@mohak34/opencode-notifier@1.4.0",
+    "opencode-snip@3.0.2"
+  ],
+  "experimental": {
+    "mcp_apps": false
+  },
+  "agents": {
+    "title": {
+      "model": "opencode-go/hy4-flash#none"
+    },
+    "summary": {
+      "model": "opencode-go/hy4-flash#none"
+    },
+    "compaction": {
+      "model": "opencode-go/glm-5.3-flash#low"
+    }
+  },
+  "providers": {
+    "opencode-go": {
+      "models": {
+        "gemini-4-argon": {
+          "name": "Gemini 4 Argon · [S] 142/5h · 3D/Code/Text/PDF/Img/Vid"
+        },
+        "glm-5.3": {
+          "name": "GLM-5.3 · [S] 2.6K/5h · Code/Text [ZDR]"
+        },
+        "glm-5.4": {
+          "name": "GLM-5.4 · [S] 198/5h · Code/Text/PDF/Img [ZDR]"
+        },
+        "glm-5.3-fast": {
+          "name": "GLM-5.3 Fast · [S] 105/5h [TEUER] · Code/Text [ZDR]"
+        },
+        "deepseek-v4-pro": {
+          "name": "DeepSeek V4 Pro · [S] 1K/5h · Code [ZDR]"
+        },
+        "qwen4-max": {
+          "name": "Qwen4 Max · [S] 463/5h · Code/Text/Img/Vid [ZDR]"
+        },
+        "qwen3.8-max": {
+          "name": "Qwen3.8 Max · [S] 162/5h [TEUER] · Code/Text/Img/Vid [ZDR]"
+        },
+        "kimi-k3.1-pro": {
+          "name": "Kimi K3.1 Pro · [S] 588/5h · 3D/UI/Code/Img/Vid [ZDR]"
+        },
+        "kimi-k3.1-pro-fast": {
+          "name": "Kimi K3.1 Pro Fast · [S] 117/5h [TEUER] · Code/Img/Vid [ZDR]"
+        },
+        "kimi-k3": {
+          "name": "Kimi K3 · [S] 98/5h [TEUER] · Code/Img/Vid [ZDR]"
+        },
+        "grok-4.7": {
+          "name": "Grok 4.7 · [S] 169/5h · Code/Text/Img"
+        },
+        "minimax-m4": {
+          "name": "MiniMax M4 · [S] 790/5h · Code/Text/Img/Vid [ZDR]"
+        },
+        "step-5": {
+          "name": "Step 5 · [S] 426/5h · Code/Text/Img/Vid [ZDR]"
+        },
+        "deepseek-v4.1-flash": {
+          "name": "DeepSeek V4.1 Flash · [A] 43K/5h · Code/Img [ZDR]"
+        },
+        "deepseek-v4.1-flash-fast": {
+          "name": "DeepSeek V4.1 Flash Fast · [A] 4.3K/5h [TEUER] · Code/Img [ZDR]"
+        },
+        "muse-ember-1.1": {
+          "name": "Muse Ember 1.1 · [A] 41K/5h · Code/Text/PDF/Img/Vid"
+        },
+        "gpt-6-luna": {
+          "name": "GPT-6 Luna · [A] 4.2K/5h · Code/Text/PDF/Img"
+        },
+        "claude-haiku-5-5": {
+          "name": "Claude Haiku 5.5 · [A] 3.8K/5h · Text/Code/PDF/Img"
+        },
+        "glm-5.3-flash": {
+          "name": "GLM-5.3-Flash · [A] 6.3K/5h · Code/Img/Vid [ZDR]"
+        },
+        "hy4": {
+          "name": "Hy4 · [A] 2.7K/5h · Text/Img [ZDR]"
+        },
+        "mimo-v2.6-pro": {
+          "name": "MiMo-V2.6-Pro · [A] 3.3K/5h · Code/Img/Vid [ZDR]"
+        },
+        "kimi-k3.2-flash": {
+          "name": "Kimi K3.2 Flash · [A] 2.6K/5h · Code/Img/Vid [ZDR]"
+        },
+        "minimax-m3.1-flash": {
+          "name": "MiniMax M3.1 Flash · [A] 3.9K/5h · Code/Img/Vid [ZDR]"
+        },
+        "qwen3.7-plus": {
+          "name": "Qwen3.7 Plus · [A] 4.3K/5h · Text/Img/Vid [ZDR]"
+        },
+        "qwen3.8-flash": {
+          "name": "Qwen3.8 Flash · [A] 5.4K/5h · Text/Img/Vid [ZDR]"
+        },
+        "gpt-5.6-luna": {
+          "name": "GPT-5.6 Luna · [A] 2K/5h [TEUER] · Code/Text/PDF/Img"
+        },
+        "hy4-flash": {
+          "name": "Hy4.1 flash · [B] 61K/5h · Text/Img [ZDR]"
+        },
+        "mimo-v2.6-flash": {
+          "name": "MiMo-V2.6-Flash · [B] 30K/5h · Img/Vid [ZDR]"
+        },
+        "longcat-2.5": {
+          "name": "LongCat-2.5 · [B] 11K/5h · Code/Img [ZDR]"
+        },
+        "minimax-m3": {
+          "name": "MiniMax-M3 · [B] 3.2K/5h · Code/Img/Vid [ZDR]"
+        },
+        "subq-savant-1.5": {
+          "name": "SubQ Savant 1.5 · [B·4M] 7K/5h · PDF/Text/Img"
+        },
+        "subq-savant-1.4": {
+          "name": "SubQ Savant 1.4 · [B·4M] 7K/5h · PDF/Text/Img"
+        },
+        "beam-contributor": {
+          "name": "Beam Contributor · [C] ∞ · Utility (Train)"
+        },
+        "iceman-contributor-free": {
+          "name": "Iceman Contributor · [C] ∞ · Utility (Train)"
+        }
+      }
+    },
+    "opencode": {
+      "models": {
+        "deepseek-v4.1-flash-free": {
+          "name": "DeepSeek V4.1 Flash Free · [A] 200K · Code/Img"
+        },
+        "muse-ember-1.1-free": {
+          "name": "Muse Ember 1.1 Free · [A] 1M · Code/Text/PDF/Img/Vid"
+        },
+        "hy4-flash-free": {
+          "name": "Hy4.1 Flash Free · [B] 1M · Text/Img"
+        },
+        "nemotron-3.5-super-vl-free": {
+          "name": "Nemotron 3.5 Super VL Free · [B] 1M · Text"
+        },
+        "mimo-v2.6-flash-free": {
+          "name": "MiMo-V2.6-Flash Free · [B] 200K · Img/Vid"
+        },
+        "nemotron-3.5-lightning-free": {
+          "name": "Nemotron 3.5 Lightning Free · [C] 262K · Utility"
+        },
+        "big-pickle": {
+          "name": "Big Pickle · [C] 200K · Utility"
+        },
+        "flint-v1.1-free": {
+          "name": "Flint 1.1 Free · [C] 262K · Utility"
+        },
+        "iceman-free": {
+          "name": "Iceman Free · [C] 262K · Utility"
+        }
+      }
+    }
+  }
+}

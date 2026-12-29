@@ -1,0 +1,26 @@
+# Secrets, local state & runtime files (NEVER commit)
+.env
+.env.*
+!.env.example
+.envrc
+*.key
+*.pem
+*.p12
+*.pfx
+*.kdbx
+apex.key
+service.json
+server.env
+auth.json
+credentials.json
+secrets.yaml
+secrets.yml
+opencode.db
+opencode.db-*
+*.bak
+*.bak-*
+*.tar.gz
+*.jsonl
+.DS_Store
+__pycache__/
+*.pyc
