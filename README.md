@@ -7,6 +7,7 @@ A pre-configured, research-backed multi-agent setup for **[OpenCode](https://ope
 - **8 specialized teams (23 agents):** All OpenCode Go teams run **100% on Zero-Data-Retention (`[ZDR]`) models**; 3 additional Free-tier teams (`0%` Go quota) cover non-sensitive everyday work and direct PDF/video uploads.
 - **1,265 hard permission rules (`opencode.json`, `chmod 600`):** Technically blocks or gates destructive shell commands (`rm -rf`, `git reset --hard`, `docker volume rm`/`prune`, `sudo`, `crontab` writes), secret exposure (`.env*`, SSH/GPG keys, Keychains, cloud credentials), and **command-rewriting plugin bypasses** (such as `opencode-snip`).
 - **6 lean custom domain skills + 4 deterministic read-only audit scripts (`chmod 555`):** Replaces LLM guesswork with real OS, Docker Compose, and supply-chain/prompt-injection checks.
+- **Cost-benefit & quota optimized:** Built on real 5-hour Go quota math (`0.3x`–`0.6x` pool-weight routing, `90–95%` prompt-cache efficiency, `#low`/`#high`/`#none` right-sizing, `steps: 14` Kimi cap, and blind visual/code benchmarks — cutting full-app quota burn from `10–14%` down to `~0.2–1.5%`) — see [docs/COST_AND_BENCHMARKS.md](docs/COST_AND_BENCHMARKS.md).
 - **Grounded in 6 recent empirical research papers** on `AGENTS.md`, harness engineering, and AI agent skills (see [docs/RESEARCH_PAPERS.md](docs/RESEARCH_PAPERS.md)).
 - **Battle-tested across 11 isolated sandbox cycles (~114 runs):** Converged with **10/10 zero-defect passes** in Cycle 11 (`0` tool errors, `0` CJK slips, `0` secret leaks, `0` data-loss events) — see [docs/STRESS_TEST_LOG.md](docs/STRESS_TEST_LOG.md).
 
@@ -18,9 +19,10 @@ A pre-configured, research-backed multi-agent setup for **[OpenCode](https://ope
 2. [Architecture & Teams (8 Leads / 23 Agents)](#architecture--teams-8-leads--23-agents)
 3. [Repository Structure](#repository-structure)
 4. [Installation (macOS & Linux)](#installation-macos--linux)
-5. [Security Model & Deterministic Scripts](#security-model--deterministic-scripts)
-6. [Research Foundation (6 Papers)](#research-foundation-6-papers)
-7. [Disclaimer & Security Boundaries](#disclaimer--security-boundaries)
+5. [Cost-Benefit & Quota Optimization](#cost-benefit--quota-optimization)
+6. [Security Model & Deterministic Scripts](#security-model--deterministic-scripts)
+7. [Research Foundation (6 Papers)](#research-foundation-6-papers)
+8. [Disclaimer & Security Boundaries](#disclaimer--security-boundaries)
 
 ---
 
@@ -39,16 +41,16 @@ A pre-configured, research-backed multi-agent setup for **[OpenCode](https://ope
 
 ### Primary Leads (Agent Switcher & Slash Commands)
 
-| # | Team / Agent | Slash Command | Lead Model | ZDR | Primary Use Case |
-|---|---|---|---|:---:|---|
-| **1** | `1 - Go-To Daily (85%)` *(Default)* | `/goto` | `opencode-go/glm-5.3#high` | **Yes** | Daily full-stack driver: code, bug fixes, web UIs, server/DevOps |
-| **2** | `2 - Games (Go)` | `/games` | `opencode-go/glm-5.3#high` | **Yes** | 2D/3D game dev (Three.js, R3F, Godot, Blender `bpy`, shaders, physics) |
-| **3** | `3 - Free Champion (0% - Design & Audit)` | `/free` | `opencode/deepseek-v4.1-flash-free#high` | No | Free web/3D design, deep debugging & security audits (`0%` quota) |
-| **4** | `4 - Free Daily & PDF-Video (0%)` | `/pdf` | `opencode/muse-ember-1.1-free#medium` | No | Fast free daily tasks & direct PDF/video/image uploads (`1M` context) |
-| **5** | `5 - Games Free & Video (0%)` | `/games-free` | `opencode/muse-ember-1.1-free#medium` | No | Free game prototypes & concept-art / gameplay video analysis |
-| **6** | `6 - Special Vision & Architecture (Kimi)` | `/vision` | `opencode-go/kimi-k3.1-pro#high` (`steps: 14`) | **Yes** | Direct screenshot/video flagship & major architecture refactors |
-| **7** | `7 - Go Champion ZDR (Design & Audit)` | `/champion` | `opencode-go/deepseek-v4.1-flash#high` | **Yes** | 100% ZDR counterpart to Team 3 on `1M` context without Free cap |
-| **8** | `8 - System, Server & Privacy (ZDR)` | `/syspro` | `opencode-go/glm-5.3#high` | **Yes** | macOS/Linux hardening, DNS/VPN/WireGuard, leak audits, Docker, Samba |
+| # | Team / Agent | Slash Command | Lead Model | ZDR | Est. 5h Go Quota | Primary Use Case |
+|---|---|---|---|:---:|---:|---|
+| **1** | `1 - Go-To Daily (85%)` *(Default)* | `/goto` | `opencode-go/glm-5.3#high` | **Yes** | `~0.2–1.5%` | Daily full-stack driver: code, bug fixes, web UIs, server/DevOps |
+| **2** | `2 - Games (Go)` | `/games` | `opencode-go/glm-5.3#high` | **Yes** | `~1.0–1.3%` | 2D/3D game dev (Three.js, R3F, Godot, Blender `bpy`, shaders, physics) |
+| **3** | `3 - Free Champion (0% - Design & Audit)` | `/free` | `opencode/deepseek-v4.1-flash-free#high` | No | **`0%`** | Free web/3D design, deep debugging & security audits (`0%` quota) |
+| **4** | `4 - Free Daily & PDF-Video (0%)` | `/pdf` | `opencode/muse-ember-1.1-free#medium` | No | **`0%`** | Fast free daily tasks & direct PDF/video/image uploads (`1M` context) |
+| **5** | `5 - Games Free & Video (0%)` | `/games-free` | `opencode/muse-ember-1.1-free#medium` | No | **`0%`** | Free game prototypes & concept-art / gameplay video analysis |
+| **6** | `6 - Special Vision & Architecture (Kimi)` | `/vision` | `opencode-go/kimi-k3.1-pro#high` (`steps: 14`) | **Yes** | `~2.0–3.0%` | Direct screenshot/video flagship & major architecture refactors |
+| **7** | `7 - Go Champion ZDR (Design & Audit)` | `/champion` | `opencode-go/deepseek-v4.1-flash#high` | **Yes** | `~0.4–0.8%` | 100% ZDR counterpart to Team 3 on `1M` context without Free cap |
+| **8** | `8 - System, Server & Privacy (ZDR)` | `/syspro` | `opencode-go/glm-5.3#high` | **Yes** | `~0.3–1.0%` | macOS/Linux hardening, DNS/VPN/WireGuard, leak audits, Docker, Samba |
 
 ### Specialized Subagents (15 Workers)
 
@@ -84,6 +86,7 @@ Four workflow slash commands are included as well: `/check` (pre-commit hygiene)
 │   ├── web-gamedev/
 │   └── web-security-dsgvo/
 └── docs/
+    ├── COST_AND_BENCHMARKS.md         # 5h Go quota formula, pool weights, blind benchmarks & token savings
     ├── RESEARCH_PAPERS.md             # Findings from 6 arXiv papers & exact implementation mapping
     ├── SECURITY_ARCHITECTURE.md       # Defense-in-depth layers, wrapper-bypass fix & limitations
     ├── STRESS_TEST_LOG.md             # Chronicle of all 11 sandbox cycles (~114 runs)
@@ -115,6 +118,16 @@ cd opencode-hardened-teams
 ```
 
 After installation, restart your OpenCode server/app and optionally add your own sensitive host paths (personal archives, backup mounts, etc.) as `deny` rules in `~/.config/opencode/opencode.json`.
+
+---
+
+## Cost-Benefit & Quota Optimization
+
+Every model assignment, reasoning variant, and delegation boundary is tuned for **quality per quota percent** (full formula, model matrix, and blind-benchmark table in [docs/COST_AND_BENCHMARKS.md](docs/COST_AND_BENCHMARKS.md)):
+
+- **Pool-weight aware routing:** Prioritizes high-pool `[ZDR]` models (`glm-5.3` `$200` / `0.3x`, `deepseek-v4.1-flash` `$100` / `0.6x`, `hy4-flash` `61K/5h`) and avoids hidden `4.0x`-leverage `$15`-pool models.
+- **Blind-benchmark proven UI/code split:** Delegating UI/3D work to `deepseek-v4.1-flash` cut 3D-app quota burn from **`10.6–14.2%` down to `~1.0–1.5%`** while lifting blind visual scores from `1–5/10` to **`9/10`**.
+- **Anti-stall right-sizing & context firewall:** `#low` on workers prevents 30K–67K reasoning-token stalls, `#none` handles titles/summaries, `steps: 14` caps Kimi, and `opencode-dcp` + compact English SSOT rules achieve **90–95% prompt-cache hit rates**.
 
 ---
 
