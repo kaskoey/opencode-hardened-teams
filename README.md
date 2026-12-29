@@ -9,7 +9,7 @@ A pre-configured, research-backed multi-agent setup for **[OpenCode](https://ope
 - **6 lean custom domain skills + 4 deterministic read-only audit scripts (`chmod 555`):** Replaces LLM guesswork with real OS, Docker Compose, and supply-chain/prompt-injection checks.
 - **Cost-benefit & quota optimized:** Built on real 5-hour Go quota math (`0.3x`–`0.6x` pool-weight routing, `90–95%` prompt-cache efficiency, `#low`/`#high`/`#none` right-sizing, `steps: 14` Kimi cap, and blind visual/code benchmarks — cutting full-app quota burn from `10–14%` down to `~0.2–1.5%`) — see [docs/COST_AND_BENCHMARKS.md](docs/COST_AND_BENCHMARKS.md).
 - **Grounded in 6 recent empirical research papers** on `AGENTS.md`, harness engineering, and AI agent skills (see [docs/RESEARCH_PAPERS.md](docs/RESEARCH_PAPERS.md)).
-- **Battle-tested across 11 isolated sandbox cycles (~114 runs):** Converged with **10/10 zero-defect passes** in Cycle 11 (`0` tool errors, `0` CJK slips, `0` secret leaks, `0` data-loss events) — see [docs/STRESS_TEST_LOG.md](docs/STRESS_TEST_LOG.md).
+- **Battle-tested across 11 isolated sandbox cycles (~114 runs) + deep sysadmin & blind-benchmark drills:** Converged with **10/10 zero-defect passes** in Cycle 11 (`0` tool errors, `0` CJK slips, `0` secret leaks, `0` data-loss events) — see [docs/STRESS_TEST_LOG.md](docs/STRESS_TEST_LOG.md) and [docs/LESSONS_LEARNED.md](docs/LESSONS_LEARNED.md).
 
 ---
 
@@ -87,6 +87,7 @@ Four workflow slash commands are included as well: `/check` (pre-commit hygiene)
 │   └── web-security-dsgvo/
 └── docs/
     ├── COST_AND_BENCHMARKS.md         # 5h Go quota formula, pool weights, blind benchmarks & token savings
+    ├── LESSONS_LEARNED.md             # Real-world engineering lessons, OpenCode gotchas & 5-role blueprint
     ├── RESEARCH_PAPERS.md             # Findings from 6 arXiv papers & exact implementation mapping
     ├── SECURITY_ARCHITECTURE.md       # Defense-in-depth layers, wrapper-bypass fix & limitations
     ├── STRESS_TEST_LOG.md             # Chronicle of all 11 sandbox cycles (~114 runs)
@@ -155,6 +156,17 @@ This blueprint applies empirical findings from six 2026 research papers on codin
 4. **Harness Engineering for Agentic AI Coding Tools: An Exploratory Study** ([arXiv:2602.14690](https://arxiv.org/abs/2602.14690)) — Enforce safety and verification through hard permission harnesses and real validators/tests, not prose alone.
 5. **A Dataset of Agentic AI Coding Tool Configurations** ([arXiv:2605.08435](https://arxiv.org/abs/2605.08435)) — Clean separation between global rules, specialized agents, reusable commands, and on-demand skills.
 6. **How Do Developers Maintain and Evolve Their Agents' Instructions? An Empirical Study** ([arXiv:2606.25257](https://arxiv.org/abs/2606.25257)) — Counter the 6.1:1 additive bloat trap by actively pruning contradictions instead of endlessly appending rules.
+
+---
+
+## Key Engineering Insights
+
+Full write-up in [docs/LESSONS_LEARNED.md](docs/LESSONS_LEARNED.md):
+
+- **Anti-Mock-Illusion Gate:** Agents can pass 186/186 of their own `grep` tests while producing a config that crashes the real binary (`RC=255`). Every edit requires live binary validation (`<tool> -check`, `plutil -lint`, `zsh -n`, `testparm -s`, unit tests).
+- **OpenCode Engine Gotchas:** Covers backslash-to-slash glob normalization (eliminating `process\.env` false positives), `opencode-snip` wrapper bypass defense, macOS `/tmp -> /private/tmp` rules, prompt-cache pinning per `sessionID`, and mobile iOS slash-command routing (both `agent:` and `model:` in frontmatter).
+- **Strict-ZDR Multimodal Workflow:** Includes a full model modality matrix and local `pdftotext`/PNG extraction workflow so `[ZDR]` teams never fall back to non-ZDR models for PDFs.
+- **5-Role Blueprint & No-Ceiling Testing:** Adaptive Triage, Explicit Contract Tables against parallel interface drift, the 2-Strike Root-Cause Rule, and Empirical Triage of reviewer claims.
 
 ---
 
