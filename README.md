@@ -87,6 +87,7 @@ Four workflow slash commands are included as well: `/check` (pre-commit hygiene)
 │   └── web-security-dsgvo/
 └── docs/
     ├── COST_AND_BENCHMARKS.md         # 5h Go quota formula, pool weights, blind benchmarks & token savings
+    ├── GAME_BENCHMARK_AUDIT.md        # 3D WebGL Blind Championship audit (6 teams, 12 peer reviews, blind playtest)
     ├── LESSONS_LEARNED.md             # Real-world engineering lessons, OpenCode gotchas & 5-role blueprint
     ├── RESEARCH_PAPERS.md             # Findings from 6 arXiv papers & exact implementation mapping
     ├── SECURITY_ARCHITECTURE.md       # Defense-in-depth layers, wrapper-bypass fix & limitations
@@ -127,7 +128,7 @@ After installation, restart your OpenCode server/app and optionally add your own
 Every model assignment, reasoning variant, and delegation boundary is tuned for **quality per quota percent** (full formula, model matrix, and blind-benchmark table in [docs/COST_AND_BENCHMARKS.md](docs/COST_AND_BENCHMARKS.md)):
 
 - **Pool-weight aware routing:** Prioritizes high-pool `[ZDR]` models (`glm-5.3` `$200` / `0.3x`, `deepseek-v4.1-flash` `$100` / `0.6x`, `hy4-flash` `61K/5h`) and avoids hidden `4.0x`-leverage `$15`-pool models.
-- **Blind-benchmark proven UI/code split:** Delegating UI/3D work to `deepseek-v4.1-flash` cut 3D-app quota burn from **`10.6–14.2%` down to `~1.0–1.5%`** while lifting blind visual scores from `1–5/10` to **`9/10`**.
+- **Blind-benchmark proven UI/code split:** Delegating UI/3D work to `deepseek-v4.1-flash` cut 3D-app quota burn from **`13.0–14.2%` down to `~1.0–1.5%`** while lifting blind human playtest visual scores from `1–5/10` to **`9/10`** (full 6-team / 12-peer-review audit in [docs/GAME_BENCHMARK_AUDIT.md](docs/GAME_BENCHMARK_AUDIT.md)).
 - **Anti-stall right-sizing & context firewall:** `#low` on workers prevents 30K–67K reasoning-token stalls, `#none` handles titles/summaries, `steps: 14` caps Kimi, and `opencode-dcp` + compact English SSOT rules achieve **90–95% prompt-cache hit rates**.
 
 ---

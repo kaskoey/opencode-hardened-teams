@@ -32,16 +32,16 @@ $$\text{5h Go Quota \%} = \text{Raw USD Cost} \times \frac{500}{\text{Monthly\_P
 
 ## 3. Blind Head-to-Head Benchmark & Resulting Optimizations
 
-Six multi-agent configurations independently built the same offline, zero-CDN 3D WebGL application from scratch, cross-reviewed each other blind, and were then evaluated blindly (`A–F`) for both visual craft and real gameplay functionality.
+Six multi-agent configurations independently built the same offline, zero-CDN 3D WebGL application from scratch, cross-reviewed each other blind (12 peer reviews), and were then playtested blindly (`A–F`) for both visual craft and real gameplay functionality. Full methodology and 7-point refactor audit: [GAME_BENCHMARK_AUDIT.md](GAME_BENCHMARK_AUDIT.md).
 
-| Configuration (Before -> After Optimization) | Blind Visuals | Blind Function | Blind Total | Code Review | Quota Before -> After | Key Optimization Applied |
+| Configuration (Before -> After Optimization) | Blind Visuals | Blind Function | Blind Total | Unit Tests | Quota Before -> After | Key Optimization Applied |
 |---|---:|---:|---:|---:|---:|---|
-| **`3 - Free Champion`** *(+ ZDR twin `7 - Go Champion ZDR`)* | **9/10** | **8/10** | **17/20** | 88/100 | `0.0%` *(ZDR: `~0.4–0.8%`)* | Clear overall winner -> promoted `deepseek-v4.1-flash` to UI/3D specialist across all teams |
-| **`6 - Special Vision & Architecture (Kimi)`** | 6/10 | 6/10 | 12/20 | 87/100 | `10.6%` -> **`~2.0–3.0%`** | Added hard `steps: 14` cap, delegated UI to `designer-go`, capped reviewer to max 1x |
-| **`5 - Games Free & Video`** | 5/10 | 5/10 | 10/20 | 60/100 | `0.0%` | Added `game-visuals-free` + mandatory cross-family review gate |
-| **`2 - Games (Go)`** | 4/10 | 5/10 | 9/20 | 61/100 | `14.2%` -> **`~1.0–1.3%`** | Replaced uncapped Kimi visuals (`13.37%` alone) with `game-visuals-go` (`~0.4%`) -> **~11x cheaper** |
-| **`4 - Free Daily & PDF-Video`** | 3/10 | 5/10 | 8/20 | 76/100 | `0.0%` | Routed visible UI/3D work to `game-visuals-free` instead of plain Muse UI |
-| **`1 - Go-To Daily (85%)`** | 1/10 | 4/10 | 5/20 | **89/100** | `~1.5%` -> **`~0.2–1.5%`** | Ranked #1 in code quality but last in visuals before surgery -> added `designer-go` (`~0.4%`) |
+| **`3 - Free Champion`** *(+ ZDR twin `7 - Go Champion ZDR`)* | **9/10** | **8/10** | **17/20** | **42/42** | `0.0%` *(ZDR: `~0.4–0.8%`)* | Clear overall winner -> promoted `deepseek-v4.1-flash` to UI/3D specialist across all teams |
+| **`6 - Special Vision & Architecture (Kimi)`** | 6/10 | 6/10 | 12/20 | 24/24 | `13.02%` -> **`~2.0–3.0%`** | Added hard `steps: 14` cap, delegated UI to `designer-go`, capped reviewer to max 1x |
+| **`2 - Games (Go)`** | 5/10 | 5/10 | 10/20 | 29/29 | `14.20%` -> **`~1.0–1.3%`** | Replaced uncapped Kimi visuals (`13.37%` alone) with `game-visuals-go` (`~0.4%`) -> **~11x cheaper** |
+| **`4 - Free Daily & PDF-Video`** | 4/10 | 5/10 | 9/20 | 11/11 | `0.0%` | Routed visible UI/3D work to `game-visuals-free` instead of plain Muse UI |
+| **`5 - Games Free & Video`** | 3/10 | 5/10 | 8/20 | 13/13 | `0.0%` | Added `game-visuals-free` + mandatory cross-family review gate |
+| **`1 - Go-To Daily (85%)`** | 1/10 | 4/10 | 5/20 | 22/22 | `3.30%` -> **`~0.2–1.5%`** | Ranked #1 (`89/100`) in code review but last in visuals before surgery -> added `designer-go` (`~0.4%`) |
 
 ---
 
