@@ -1,9 +1,13 @@
 {
   "$schema": "https://raw.githubusercontent.com/Opencode-DCP/opencode-dynamic-context-pruning/master/dcp.schema.json",
+  "autoUpdate": false,
   "experimental": {
     "allowSubAgents": false
   },
   "compress": {
-    "protectUserMessages": true
+    "protectUserMessages": true,
+    "minContextLimit": 140000,
+    "maxContextLimit": 240000,
+    "nudgeFrequency": 15
   }
 }
