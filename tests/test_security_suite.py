@@ -687,7 +687,8 @@ class TestDockerAuditPy(unittest.TestCase):
         r_ef = self.run_audit()
         self.assertEqual(r_ef.returncode, 2, r_ef.stdout)
         self.assertIn("env_file", r_ef.stdout)
-        self.assertIn("Top-level 'secrets'", r_ef.stdout)
+        self.assertIn("Top-level 'secrets", r_ef.stdout)
+        self.assertIn("references external/sensitive file", r_ef.stdout)
 
 
 class TestSyntaxCheckWrapper(unittest.TestCase):
