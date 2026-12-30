@@ -1000,7 +1000,6 @@ class TestPermissionsAndPolicies(unittest.TestCase):
             "coder-go.md", "coder-zdr.md", "coder-free.md",
             "designer-go.md", "game-engine-go.md", "game-visuals-go.md", "game-visuals-free.md",
             "explorer-go.md", "explorer-zdr.md", "explorer-free.md", "game-scout-go.md",
-            "reviewer-zdr.md",
         )
         for fn in no_chrome:
             with open(os.path.join(AGENTS_DIR, fn), encoding="utf-8") as f:
@@ -1010,7 +1009,7 @@ class TestPermissionsAndPolicies(unittest.TestCase):
                 "deny",
                 f"{fn} must mechanically deny chrome-devtools_* MCP",
             )
-        for fn in ("reviewer-go.md", "reviewer-free.md", "game-qa-go.md"):
+        for fn in ("reviewer-go.md", "reviewer-zdr.md", "reviewer-free.md", "game-qa-go.md"):
             with open(os.path.join(AGENTS_DIR, fn), encoding="utf-8") as f:
                 rules = parse_agent_permissions(f.read())
             self.assertNotEqual(

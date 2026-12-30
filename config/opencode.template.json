@@ -4960,7 +4960,11 @@
           "chrome-devtools-mcp@1.17.0",
           "--executablePath=__CHROME_PATH__",
           "--isolated",
-          "--no-usage-statistics"
+          "--no-usage-statistics",
+          "--no-performance-crux",
+          "--screenshotFormat=webp",
+          "--screenshotQuality=82",
+          "--screenshotMaxWidth=1280"
         ],
         "timeout": {
           "startup": 30000,

@@ -16,9 +16,6 @@ permissions:
   - action: browser
     resource: "*"
     effect: deny
-  - action: chrome-devtools_*
-    resource: "*"
-    effect: deny
   - action: shell
     resource: "*"
     effect: deny

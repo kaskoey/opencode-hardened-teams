@@ -438,7 +438,7 @@ AGENT_PERM_MAP = {
     "game-engine-go.md": worker_subagent_perms(deny_chrome_mcp=True),
     "game-visuals-free.md": worker_subagent_perms(deny_chrome_mcp=True),
     "game-visuals-go.md": worker_subagent_perms(deny_chrome_mcp=True),
-    # Read-only subagents (scouts & ZDR reviewer deny chrome-devtools MCP; QA/web reviewers keep it)
+    # Read-only subagents (scouts deny chrome-devtools MCP; QA/web/ZDR reviewers keep it for visual audits)
     "explorer-free.md": "RO_NO_MCP",
     "explorer-go.md": "RO_NO_MCP",
     "explorer-zdr.md": "RO_NO_MCP",
@@ -446,7 +446,7 @@ AGENT_PERM_MAP = {
     "game-scout-go.md": "RO_NO_MCP",
     "reviewer-free.md": "RO",
     "reviewer-go.md": "RO",
-    "reviewer-zdr.md": "RO_NO_MCP",
+    "reviewer-zdr.md": "RO",
 }
 
 
