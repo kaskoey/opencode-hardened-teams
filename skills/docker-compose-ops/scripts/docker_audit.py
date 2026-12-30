@@ -50,6 +50,53 @@ STDERR_BEARER_RE = re.compile(r"\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]+", re.I)
 STDERR_URL_CREDS_RE = re.compile(r"([a-zA-Z][a-zA-Z0-9+.-]*://)([^/@\s:]+:[^/@\s]+@)")
 DOCKER_SOCK_PATHS = ("/var/run/docker.sock", "/run/docker.sock")
 SENSITIVE_HOST_ROOTS = ("/etc", "/root", "/proc", "/sys", "/boot", "/dev", "/var/run", "/run")
+SECRET_NAMES = {
+    ".env", ".envrc", ".netrc", ".npmrc", ".pypirc", ".wgetrc", ".git-credentials",
+    ".pgpass", ".my.cnf", ".zsh_history", ".bash_history",
+    "apex.key", "service.json", "auth.json", "server.env",
+    "credentials.json", "secrets.json", "secrets.yaml", "secrets.yml",
+    "id_rsa", "id_ed25519", "id_ecdsa", "id_dsa", "cookies.txt",
+    "opencode.json", "opencode.jsonc",
+}
+SECRET_EXTS = {".pem", ".key", ".p12", ".pfx", ".p8", ".kdbx", ".keystore", ".jks", ".gpg", ".asc"}
+SECRET_PATH_FRAGMENTS = (
+    "/.ssh", "/.aws", "/.kube", "/.gnupg", "/.config/gh", "/.config/gcloud",
+    "/.azure", "/.terraform.d", "/.config/opencode", "/.local/share/opencode",
+    "/.local/share/keyrings", "/library/keychains", "/etc/shadow", "/private/etc/shadow",
+    "/.git/",
+)
+
+
+def is_secret_path(path_str: str) -> bool:
+    norm = os.path.abspath(path_str).replace("\\", "/").lower()
+    base = os.path.basename(norm)
+    if base in SECRET_NAMES or base == ".env" or base.startswith(".env."):
+        if not base.endswith((".example", ".sample", ".template")):
+            return True
+    _, ext = os.path.splitext(base)
+    if ext in SECRET_EXTS:
+        return True
+    for frag in SECRET_PATH_FRAGMENTS:
+        if frag in norm or norm.endswith(frag.rstrip("/")):
+            return True
+    return False
+
+
+def is_allowed_compose_filename(path_str: str) -> bool:
+    base = os.path.basename(path_str).lower()
+    if base in COMPOSE_NAMES:
+        return True
+    if "compose" in base and base.endswith((".yml", ".yaml")):
+        return True
+    return False
+
+
+def is_external_compose_ref(ref_path: str) -> bool:
+    s = str(ref_path).strip().strip("'\"")
+    if not s:
+        return False
+    norm = s.replace("\\", "/")
+    return norm.startswith(("/", "~", "../")) or "/../" in norm or norm == ".." or is_secret_path(norm)
 
 
 def normalize_mount_source(src: str) -> str:
@@ -262,6 +309,15 @@ def audit_services_from_yaml(path: str, data: dict, raw_lines: list):
     if data.get("include"):
         findings.append(("HIGH", f"{path}:{find_line('include:', 1, 1)}", "Top-level Compose 'include:' imports external compose file(s) — audit included files explicitly"))
 
+    for top_key in ("secrets", "configs"):
+        top_obj = data.get(top_key)
+        if isinstance(top_obj, dict):
+            for k, v in top_obj.items():
+                if isinstance(v, dict) and v.get("file"):
+                    ref = str(v.get("file"))
+                    if is_external_compose_ref(ref):
+                        findings.append(("HIGH", f"{path}:{find_line(top_key + ':', 1, 1)}", f"Top-level '{top_key}.{k}' references external/sensitive file (compose config skipped)"))
+
     services = data.get("services")
     if not isinstance(services, dict):
         return findings
@@ -326,6 +382,20 @@ def audit_services_from_yaml(path: str, data: dict, raw_lines: list):
 
         if cfg.get("extends"):
             findings.append(("HIGH", f"{path}:{find_line('extends:', svc_line, svc_line)}", f"[{svc_name}] 'extends:' inherits configuration from external compose file — audit base file explicitly"))
+
+        ef = cfg.get("env_file")
+        ef_refs = []
+        if isinstance(ef, str):
+            ef_refs = [ef]
+        elif isinstance(ef, list):
+            for item in ef:
+                if isinstance(item, dict) and item.get("path"):
+                    ef_refs.append(str(item.get("path")))
+                elif isinstance(item, str):
+                    ef_refs.append(item)
+        for ref in ef_refs:
+            if is_external_compose_ref(ref):
+                findings.append(("HIGH", f"{path}:{find_line('env_file:', svc_line, svc_line)}", f"[{svc_name}] 'env_file:' references external/sensitive path (compose config skipped)"))
 
         devs = cfg.get("devices") or []
         if isinstance(devs, list) and devs:
@@ -443,6 +513,17 @@ def audit_services_from_fallback(path: str, services: dict):
         if "extends" in meta:
             findings.append(("HIGH", f"{path}:{meta['extends'][1]}", f"[{svc_name}] 'extends:' inherits configuration from external compose file — audit base file explicitly"))
 
+        if "env_file" in meta:
+            ef_raw, ef_ln = meta["env_file"]
+            ef_items = ef_raw if isinstance(ef_raw, list) else [ef_raw]
+            for it in ef_items:
+                val = it[0] if isinstance(it, tuple) else it
+                sval = str(val).strip()
+                if sval.lower().startswith("path:"):
+                    sval = sval.split(":", 1)[1].strip()
+                if is_external_compose_ref(sval):
+                    findings.append(("HIGH", f"{path}:{ef_ln}", f"[{svc_name}] 'env_file:' references external/sensitive path (compose config skipped)"))
+
         if "devices" in meta:
             devs_list = meta["devices"][0] if isinstance(meta["devices"][0], list) else [meta["devices"][0]]
             if devs_list:
@@ -508,13 +589,21 @@ def audit_file(path: str):
             if isinstance(data, dict):
                 return audit_services_from_yaml(path, data, raw_lines)
         except Exception as e:
-            return [("CRITICAL", f"{path}:0", f"YAML syntax error: {str(e).splitlines()[0]}")]
+            return [("CRITICAL", f"{path}:0", f"YAML syntax error: {scrub_stderr(str(e))}")]
     fallback_findings = []
+    cur_top = ""
     for idx, raw in enumerate(raw_lines, 1):
         cl = strip_inline_comment(raw)
-        if cl and not cl.startswith(" ") and cl.strip().startswith("include:"):
-            fallback_findings.append(("HIGH", f"{path}:{idx}", "Top-level Compose 'include:' imports external compose file(s) — audit included files explicitly"))
-            break
+        if not cl.strip():
+            continue
+        if not cl.startswith(" "):
+            cur_top = cl.strip().split(":", 1)[0].strip().lower()
+            if cur_top == "include":
+                fallback_findings.append(("HIGH", f"{path}:{idx}", "Top-level Compose 'include:' imports external compose file(s) — audit included files explicitly"))
+        elif cur_top in ("secrets", "configs") and cl.strip().lower().startswith("file:"):
+            ref = cl.strip().split(":", 1)[1].strip()
+            if is_external_compose_ref(ref):
+                fallback_findings.append(("HIGH", f"{path}:{idx}", f"Top-level '{cur_top}' references external/sensitive file (compose config skipped)"))
     return fallback_findings + audit_services_from_fallback(path, parse_compose_fallback(content))
 
 
@@ -539,6 +628,24 @@ def main():
     if not os.path.lexists(target):
         print(f"ERROR: Target not found: {target}", file=sys.stderr)
         sys.exit(1)
+
+    # Strictly confine audits to the current working directory (closes external-file read oracle!)
+    cwd_real = os.path.realpath(os.getcwd())
+    real_target = os.path.realpath(target)
+    if not os.path.islink(target):
+        try:
+            in_cwd = os.path.commonpath([cwd_real, real_target]) == cwd_real
+        except ValueError:
+            in_cwd = False
+        if not in_cwd:
+            print("ERROR: Refused path outside current working directory", file=sys.stderr)
+            sys.exit(2)
+        if is_secret_path(target) or is_secret_path(real_target):
+            print("ERROR: Refused secret/protected file path", file=sys.stderr)
+            sys.exit(2)
+        if not os.path.isdir(target) and not is_allowed_compose_filename(target):
+            print("ERROR: Refused non-compose single file (expected compose*.yml / compose*.yaml)", file=sys.stderr)
+            sys.exit(2)
 
     files = find_compose_files(target)
     if not files:
@@ -566,11 +673,19 @@ def main():
         print(f"\n--- {f} ---")
         # Run static audit FIRST (blocks symlinks, FIFOs, and external include:/extends: before calling docker!)
         findings = audit_file(f)
+        is_safe_reg = (not os.path.islink(f)) and os.path.isfile(f) and stat.S_ISREG(os.lstat(f).st_mode)
         unsafe_for_compose = any(
-            any(k in msg for k in ("Refused symlink", "Refused non-regular", "YAML syntax error", "include:", "extends:"))
+            any(k in msg for k in (
+                "Refused symlink", "Refused non-regular", "YAML syntax error",
+                "include:", "extends:", "env_file:", "compose config skipped",
+            ))
             for _, _, msg in findings
         )
-        is_safe_reg = (not os.path.islink(f)) and os.path.isfile(f) and stat.S_ISREG(os.lstat(f).st_mode)
+        # Also skip docker compose config if file contains ANY env_file: directive (prevents reading external files)
+        if not unsafe_for_compose and is_safe_reg:
+            raw_chk, _ = safe_read_regular(f)
+            if raw_chk and re.search(r"^\s*env_file\s*:", raw_chk, re.M | re.I):
+                unsafe_for_compose = True
         if has_docker and is_safe_reg and not unsafe_for_compose:
             try:
                 r = subprocess.run(

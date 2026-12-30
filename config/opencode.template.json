@@ -1139,6 +1139,16 @@
     },
     {
       "action": "tool.use",
+      "resource": "edit:*/.zlogin",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:.zlogin",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
       "resource": "edit:*/.bashrc",
       "effect": "deny"
     },
@@ -1169,6 +1179,16 @@
     },
     {
       "action": "tool.use",
+      "resource": "edit:*/.config/fish/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:.config/fish/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
       "resource": "edit:*/Library/LaunchAgents/*",
       "effect": "deny"
     },
@@ -1195,6 +1215,46 @@
     {
       "action": "tool.use",
       "resource": "edit:.config/autostart/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:*/.kube/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:.kube/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:*/.aws/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:.aws/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:*/.docker/config.json",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:.docker/config.json",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:*/.gnupg/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:.gnupg/*",
       "effect": "deny"
     },
     {
@@ -1280,6 +1340,21 @@
     {
       "action": "tool.use",
       "resource": "shell:doas *",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:sh -c *sudo*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:bash -c *sudo*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:zsh -c *sudo*",
       "effect": "deny"
     },
     {
@@ -1449,6 +1524,16 @@
     },
     {
       "action": "tool.use",
+      "resource": "shell:rm *--recursive*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:rm *--force*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
       "resource": "shell:/bin/rm -rf /*",
       "effect": "deny"
     },
@@ -1490,6 +1575,16 @@
     {
       "action": "tool.use",
       "resource": "shell:*GIT_PAGER*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*PAGER=*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*PAGER =*",
       "effect": "deny"
     },
     {
@@ -2171,6 +2266,91 @@
       "action": "tool.use",
       "resource": "shell:*/Downloads/*.conf*",
       "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:* .env",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:* .env *",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*/.env",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*/.env *",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*\".env\"*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*'.env'*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*secrets.json*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*credentials.json*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*id_ed25519*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*id_rsa*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*.pgpass*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*.my.cnf*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*.netrc*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*.npmrc*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*/.docker/config.json*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*Library/Keychains*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*/etc/shadow*",
+      "effect": "deny"
     }
   ],
   "permissions": [
@@ -2336,106 +2516,6 @@
     },
     {
       "action": "shell",
-      "resource": "ls /Users*",
-      "effect": "ask"
-    },
-    {
-      "action": "shell",
-      "resource": "ls * /Users*",
-      "effect": "ask"
-    },
-    {
-      "action": "shell",
-      "resource": "ls /home*",
-      "effect": "ask"
-    },
-    {
-      "action": "shell",
-      "resource": "ls * /home*",
-      "effect": "ask"
-    },
-    {
-      "action": "shell",
-      "resource": "ls /etc*",
-      "effect": "ask"
-    },
-    {
-      "action": "shell",
-      "resource": "ls * /etc*",
-      "effect": "ask"
-    },
-    {
-      "action": "shell",
-      "resource": "ls ~*",
-      "effect": "ask"
-    },
-    {
-      "action": "shell",
-      "resource": "ls * ~*",
-      "effect": "ask"
-    },
-    {
-      "action": "shell",
-      "resource": "ls *$HOME*",
-      "effect": "ask"
-    },
-    {
-      "action": "shell",
-      "resource": "ls *../*",
-      "effect": "ask"
-    },
-    {
-      "action": "shell",
-      "resource": "stat /Users*",
-      "effect": "ask"
-    },
-    {
-      "action": "shell",
-      "resource": "stat * /Users*",
-      "effect": "ask"
-    },
-    {
-      "action": "shell",
-      "resource": "stat /home*",
-      "effect": "ask"
-    },
-    {
-      "action": "shell",
-      "resource": "stat * /home*",
-      "effect": "ask"
-    },
-    {
-      "action": "shell",
-      "resource": "stat /etc*",
-      "effect": "ask"
-    },
-    {
-      "action": "shell",
-      "resource": "stat * /etc*",
-      "effect": "ask"
-    },
-    {
-      "action": "shell",
-      "resource": "stat ~*",
-      "effect": "ask"
-    },
-    {
-      "action": "shell",
-      "resource": "stat * ~*",
-      "effect": "ask"
-    },
-    {
-      "action": "shell",
-      "resource": "stat *$HOME*",
-      "effect": "ask"
-    },
-    {
-      "action": "shell",
-      "resource": "stat *../*",
-      "effect": "ask"
-    },
-    {
-      "action": "shell",
       "resource": "__SCRIPT_PREFIX__/oc-mac-net-audit",
       "effect": "allow"
     },
@@ -2463,6 +2543,141 @@
       "action": "shell",
       "resource": "__SCRIPT_PREFIX__/oc-syntax-check *",
       "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "ls /*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "ls * /*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "ls *\"/*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "ls *'/*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "ls ~*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "ls *~*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "ls *$*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "ls *`*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "ls *..*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "stat /*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "stat * /*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "stat *\"/*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "stat *'/*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "stat ~*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "stat *~*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "stat *$*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "stat *`*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "stat *..*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "__SCRIPT_PREFIX__/oc-injection-scan /*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "__SCRIPT_PREFIX__/oc-injection-scan * /*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "__SCRIPT_PREFIX__/oc-injection-scan *\"/*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "__SCRIPT_PREFIX__/oc-injection-scan *'/*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "__SCRIPT_PREFIX__/oc-injection-scan ~*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "__SCRIPT_PREFIX__/oc-injection-scan *~*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "__SCRIPT_PREFIX__/oc-injection-scan *$*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "__SCRIPT_PREFIX__/oc-injection-scan *`*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "__SCRIPT_PREFIX__/oc-injection-scan *..*",
+      "effect": "ask"
     },
     {
       "action": "execute",
@@ -3521,6 +3736,16 @@
     },
     {
       "action": "edit",
+      "resource": "*/.zlogin",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": ".zlogin",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
       "resource": "*/.bashrc",
       "effect": "deny"
     },
@@ -3551,6 +3776,16 @@
     },
     {
       "action": "edit",
+      "resource": "*/.config/fish/*",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": ".config/fish/*",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
       "resource": "*/Library/LaunchAgents/*",
       "effect": "deny"
     },
@@ -3577,6 +3812,46 @@
     {
       "action": "edit",
       "resource": ".config/autostart/*",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "*/.kube/*",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": ".kube/*",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "*/.aws/*",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": ".aws/*",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "*/.docker/config.json",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": ".docker/config.json",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "*/.gnupg/*",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": ".gnupg/*",
       "effect": "deny"
     },
     {
@@ -3662,6 +3937,21 @@
     {
       "action": "shell",
       "resource": "doas *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "sh -c *sudo*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "bash -c *sudo*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "zsh -c *sudo*",
       "effect": "deny"
     },
     {
@@ -3831,6 +4121,16 @@
     },
     {
       "action": "shell",
+      "resource": "rm *--recursive*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm *--force*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
       "resource": "/bin/rm -rf /*",
       "effect": "deny"
     },
@@ -3872,6 +4172,16 @@
     {
       "action": "shell",
       "resource": "*GIT_PAGER*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*PAGER=*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*PAGER =*",
       "effect": "deny"
     },
     {
@@ -4552,6 +4862,91 @@
     {
       "action": "shell",
       "resource": "*/Downloads/*.conf*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* .env",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* .env *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*/.env",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*/.env *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*\".env\"*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*'.env'*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*secrets.json*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*credentials.json*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*id_ed25519*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*id_rsa*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*.pgpass*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*.my.cnf*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*.netrc*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*.npmrc*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*/.docker/config.json*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*Library/Keychains*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*/etc/shadow*",
       "effect": "deny"
     }
   ],

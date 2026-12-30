@@ -18,6 +18,7 @@
 #   sudo ./system-hardening.sh --apply [--headless] [--strict-zdr] [--with-context7] [--allow-skill <name>] [--os mac|linux]
 #   sudo ./system-hardening.sh --uninstall [--os mac|linux]
 set -euo pipefail
+export PATH="/usr/sbin:/usr/bin:/sbin:/bin"
 umask 022
 
 MODE="dry-run"
@@ -146,16 +147,21 @@ if [[ "$MODE" == "uninstall" ]]; then
     fi
   done
   echo "Uninstall complete."
+  echo ""
+  echo "IMPORTANT: Re-run user installer once so user agents & skills re-bind from removed /usr/local/sbin/oc-* to \$HOME/.local/bin/oc-*:"
+  echo "  ./install.sh --apply"
   exit 0
 fi
 
 # --- APPLY MODE ---
 echo "[1/4] Validating policy JSON, pinned system shebangs, and audit scripts before installation..."
 /usr/bin/python3 -I -m json.tool "$POLICY_SRC" >/dev/null
-if command -v zsh >/dev/null 2>&1; then
+if [[ -x /bin/zsh ]]; then
+  /bin/zsh -n "${SCRIPT_DIR}/skills/macos-linux-sysadmin/scripts/mac_net_audit.sh"
+elif command -v zsh >/dev/null 2>&1; then
   zsh -n "${SCRIPT_DIR}/skills/macos-linux-sysadmin/scripts/mac_net_audit.sh"
 fi
-bash -n "${SCRIPT_DIR}/skills/macos-linux-sysadmin/scripts/linux_net_audit.sh"
+/bin/bash -n "${SCRIPT_DIR}/skills/macos-linux-sysadmin/scripts/linux_net_audit.sh"
 /usr/bin/python3 -I -c 'import ast, pathlib, sys; [ast.parse(pathlib.Path(p).read_text(encoding="utf-8")) for p in sys.argv[1:]]' \
   "${SCRIPT_DIR}/skills/macos-linux-sysadmin/scripts/syntax_check.py" \
   "${SCRIPT_DIR}/skills/docker-compose-ops/scripts/docker_audit.py" \
@@ -187,7 +193,7 @@ EXTRA_SKILLS_CSV=""
 if [[ ${#EXTRA_SKILLS[@]} -gt 0 ]]; then
   EXTRA_SKILLS_CSV="$(IFS=,; echo "${EXTRA_SKILLS[*]}")"
 fi
-python3 - "$POLICY_SRC" "$TMP_POL" "$WITH_CONTEXT7" "$STRICT_ZDR" "$EXTRA_SKILLS_CSV" <<'PY'
+/usr/bin/python3 -I - "$POLICY_SRC" "$TMP_POL" "$WITH_CONTEXT7" "$STRICT_ZDR" "$EXTRA_SKILLS_CSV" <<'PY'
 import json, pathlib, sys
 src, dst, ctx7, strict_zdr, extra_skills_csv = sys.argv[1:6]
 cfg = json.loads(pathlib.Path(src).read_text(encoding="utf-8"))

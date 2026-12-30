@@ -7,6 +7,9 @@ permissions:
   - action: subagent
     resource: "*"
     effect: deny
+  - action: chrome-devtools_*
+    resource: "*"
+    effect: deny
 ---
 
 Role: **Coder (Free)** — fast implementation worker for backend, engine, logic, scripts, configs, and tests (`0%` Go quota).

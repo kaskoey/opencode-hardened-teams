@@ -1,4 +1,4 @@
-#!/bin/zsh
+#!/bin/zsh -f
 # Deterministic, 100% read-only macOS DNS / VPN / routing / firewall snapshot (v2 hardened).
 # Zero writes, zero sudo, zero secret reads. Hard-pinned PATH against hijacking.
 # Usage: oc-mac-net-audit [--offline]

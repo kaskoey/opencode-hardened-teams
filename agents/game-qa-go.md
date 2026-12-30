@@ -98,64 +98,85 @@ permissions:
     resource: "*>*"
     effect: deny
   - action: shell
-    resource: "ls /Users*"
+    resource: "ls /*"
     effect: deny
   - action: shell
-    resource: "ls * /Users*"
+    resource: "ls * /*"
     effect: deny
   - action: shell
-    resource: "ls /home*"
+    resource: "ls *\"/*"
     effect: deny
   - action: shell
-    resource: "ls * /home*"
-    effect: deny
-  - action: shell
-    resource: "ls /etc*"
-    effect: deny
-  - action: shell
-    resource: "ls * /etc*"
+    resource: "ls *'/*"
     effect: deny
   - action: shell
     resource: "ls ~*"
     effect: deny
   - action: shell
-    resource: "ls * ~*"
+    resource: "ls *~*"
     effect: deny
   - action: shell
-    resource: "ls *$HOME*"
+    resource: "ls *$*"
     effect: deny
   - action: shell
-    resource: "ls *../*"
+    resource: "ls *`*"
     effect: deny
   - action: shell
-    resource: "stat /Users*"
+    resource: "ls *..*"
     effect: deny
   - action: shell
-    resource: "stat * /Users*"
+    resource: "stat /*"
     effect: deny
   - action: shell
-    resource: "stat /home*"
+    resource: "stat * /*"
     effect: deny
   - action: shell
-    resource: "stat * /home*"
+    resource: "stat *\"/*"
     effect: deny
   - action: shell
-    resource: "stat /etc*"
-    effect: deny
-  - action: shell
-    resource: "stat * /etc*"
+    resource: "stat *'/*"
     effect: deny
   - action: shell
     resource: "stat ~*"
     effect: deny
   - action: shell
-    resource: "stat * ~*"
+    resource: "stat *~*"
     effect: deny
   - action: shell
-    resource: "stat *$HOME*"
+    resource: "stat *$*"
     effect: deny
   - action: shell
-    resource: "stat *../*"
+    resource: "stat *`*"
+    effect: deny
+  - action: shell
+    resource: "stat *..*"
+    effect: deny
+  - action: shell
+    resource: "__SCRIPT_PREFIX__/oc-injection-scan /*"
+    effect: deny
+  - action: shell
+    resource: "__SCRIPT_PREFIX__/oc-injection-scan * /*"
+    effect: deny
+  - action: shell
+    resource: "__SCRIPT_PREFIX__/oc-injection-scan *\"/*"
+    effect: deny
+  - action: shell
+    resource: "__SCRIPT_PREFIX__/oc-injection-scan *'/*"
+    effect: deny
+  - action: shell
+    resource: "__SCRIPT_PREFIX__/oc-injection-scan ~*"
+    effect: deny
+  - action: shell
+    resource: "__SCRIPT_PREFIX__/oc-injection-scan *~*"
+    effect: deny
+  - action: shell
+    resource: "__SCRIPT_PREFIX__/oc-injection-scan *$*"
+    effect: deny
+  - action: shell
+    resource: "__SCRIPT_PREFIX__/oc-injection-scan *`*"
+    effect: deny
+  - action: shell
+    resource: "__SCRIPT_PREFIX__/oc-injection-scan *..*"
     effect: deny
   - action: shell
     resource: "git diff *--output*"

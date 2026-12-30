@@ -74,6 +74,8 @@ Workflow slash commands: `/check` (pre-commit hygiene), `/review` (read-only git
 ├── .github/workflows/
 │   ├── gitleaks.yml                         # SHA-pinned Gitleaks secret scanning CI
 │   └── security-tests.yml                   # SHA-pinned unit, scanner, auditor & V2 policy-layering CI
+├── scripts/
+│   └── generate_configs.py                  # Single-Source-of-Truth generator & CI drift gate (`--write` / `--check`)
 ├── tests/
 │   └── test_security_suite.py               # Automated tests for scan.py, docker_audit.py, V2 policies/permissions & 23 agents
 ├── config/
@@ -82,8 +84,8 @@ Workflow slash commands: `/check` (pre-commit hygiene), `/review` (read-only git
 │   ├── system-policies.headless.json        # Root-owned Precedence #2 policies (headless Linux servers)
 │   ├── system-policies.strict-zdr.json      # Root-owned Precedence #2 policies (strict ZDR: denies non-ZDR Free provider)
 │   ├── dcp.jsonc                            # Dynamic Context Pruning config
-│   ├── AGENTS.mac.md                        # Compact global rules for macOS (35 lines, SSOT)
-│   └── AGENTS.linux.md                      # Compact global rules for Linux servers (35 lines, SSOT)
+│   ├── AGENTS.mac.md                        # Compact global rules for macOS (36 lines, SSOT)
+│   └── AGENTS.linux.md                      # Compact global rules for Linux servers (36 lines, SSOT)
 ├── agents/                                  # All 23 mechanically-locked agent definitions
 ├── commands/                                # All 12 slash commands
 ├── skills/                                  # 6 original hardened skills + 5 hardened read-only scripts
@@ -176,8 +178,9 @@ Full before/after kernel-Seatbelt red-team table and engine-boundary breakdown i
 4. **Honest upstream OpenCode `v2.7.0` & operational limits (full details in [docs/SECURITY_ARCHITECTURE.md](docs/SECURITY_ARCHITECTURE.md#4-empirically-verified-opencode-v270-engine--structural-limits-no-0-risk)):**
    - `grep`/`glob` match regex/pattern, not file paths -> **never open `$HOME` as your OpenCode Location**; keep plaintext secrets out of `~/Downloads` and repos.
    - `read` checks symlink names, not canonical targets -> run `oc-injection-scan` before opening unfamiliar repos.
-   - A hostile repo's `opencode.json` can still re-expose Code Mode `execute`, override commands/options of already-allowed desktop MCPs/plugins, and `.opencode/agents/` can shadow agent frontmatters -> **always run `oc-injection-scan <repo>` BEFORE opening an untrusted repo** (flags all of these as `CRITICAL`).
-   - **No runtime OS sandbox** for user-approved `ask` commands (`npm test`, `pytest`, etc.); desktop `chrome-devtools-mcp` and 3 pinned npm plugins remain in the TCB (use `--headless` when browser QA is unneeded, `--strict-zdr` for strict NDA work, and containers/VMs for untrusted code execution).
+   - A hostile repo's `opencode.json` can still re-expose Code Mode `execute`, override commands/options/versions of already-allowed desktop MCPs/plugins (`plugin.use` matches unversioned package names), and `.opencode/agents/` can shadow agent frontmatters -> **always run `oc-injection-scan <repo>` BEFORE opening an untrusted repo** (flags all of these as `CRITICAL`).
+   - **macOS APFS case-insensitivity:** OpenCode `v2.7.0` loads mixed-case `OpEnCoDe.JsOn` on default case-insensitive APFS while wildcard matching is case-sensitive on macOS (unaffected on Linux `ext4`; put untrusted repos on a Case-Sensitive APFS volume on macOS if needed).
+   - **No runtime OS sandbox** for user-approved `ask` commands (`npm test`, `pytest`, etc.); desktop `chrome-devtools-mcp` and 3 pinned npm plugins remain in the TCB (use `--headless` when browser QA is unneeded, `--strict-zdr` for strict NDA work, and containers/VMs for untrusted code execution). Agents are instructed via `AGENTS.md` to explain every `ask` command in 1–2 plain-language lines beforehand and never emit dummy probes (`true`, `echo noop`).
 
 ---
 

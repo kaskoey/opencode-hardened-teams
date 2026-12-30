@@ -7,6 +7,9 @@ permissions:
   - action: subagent
     resource: "*"
     effect: deny
+  - action: chrome-devtools_*
+    resource: "*"
+    effect: deny
 ---
 
 Role: **Designer (Go)** (`deepseek-v4.1-flash#low`, `[ZDR]`, 9/10 visual craft without `#high` 30K+ reasoning stalls) — Web UI/UX, CSS/Tailwind, Three.js/WebGL 3D scenes, lighting, shaders & HUDs.

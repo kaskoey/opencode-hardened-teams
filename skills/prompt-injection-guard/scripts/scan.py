@@ -50,16 +50,27 @@ SECRET_PATH_FRAGMENTS = (
 )
 TEXT_EXTS = {
     ".md", ".mdx", ".txt", ".rst", ".adoc", ".org", ".tex",
-    ".json", ".jsonc", ".yaml", ".yml", ".toml", ".ini", ".cfg", ".conf",
+    ".json", ".jsonc", ".json5", ".jsonl", ".yaml", ".yml", ".toml", ".ini", ".cfg", ".conf",
     ".example", ".sample", ".template",
     ".caddy", ".service", ".timer", ".plist", ".sql", ".tf", ".tfvars", ".hcl", ".nix",
-    ".sh", ".zsh", ".bash", ".ps1", ".psm1", ".bat", ".cmd",
-    ".py", ".ipynb", ".js", ".ts", ".tsx", ".jsx", ".mjs", ".cjs", ".vue", ".svelte", ".php",
-    ".html", ".htm", ".css", ".xml", ".svg", ".rb", ".go", ".rs", ".java", ".swift", ".dart",
+    ".sh", ".zsh", ".bash", ".fish", ".nu", ".ps1", ".psm1", ".bat", ".cmd",
+    ".py", ".ipynb", ".js", ".ts", ".tsx", ".jsx", ".mjs", ".cjs", ".vue", ".svelte", ".astro", ".php",
+    ".html", ".htm", ".css", ".xml", ".svg", ".rb", ".go", ".rs", ".java", ".kt", ".kts", ".scala",
+    ".swift", ".dart", ".ex", ".exs", ".zig", ".groovy", ".gradle", ".clj", ".erl", ".hs", ".ml", ".jl",
     ".c", ".h", ".cpp", ".lua", ".r", ".rmd", ".frag", ".vert", ".glsl", ".wgsl",
     ".graphql", ".proto", ".prisma", ".csv", ".tsv", ".dockerfile",
     ".cursorrules", ".windsurfrules", ".mk",
 }
+SKIP_BINARY_EXTS = {
+    ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".bmp", ".tiff", ".avif", ".heic",
+    ".mp3", ".wav", ".ogg", ".flac", ".m4a", ".mp4", ".webm", ".mov", ".avi", ".mkv",
+    ".pdf", ".zip", ".gz", ".tgz", ".bz2", ".xz", ".zst", ".7z", ".rar", ".tar", ".dmg", ".iso",
+    ".woff", ".woff2", ".ttf", ".otf", ".eot", ".wasm", ".pyc", ".pyo", ".class",
+    ".o", ".a", ".so", ".dylib", ".dll", ".exe", ".bin", ".sqlite", ".db", ".db-wal", ".db-shm",
+    ".glb", ".gltf", ".fbx", ".blend", ".psd", ".ai", ".sketch",
+}
+MAX_HEURISTIC_BYTES = 256_000
+REFUSED_DIRECT_TARGET_ROOTS = ("/etc", "/private/etc", "/system", "/library", "/var/db")
 TEXT_NAMES = {
     "makefile", "dockerfile", "jenkinsfile", "procfile", "caddyfile",
     "justfile", "taskfile", "vagrantfile", "brewfile", "gemfile", "rakefile",
@@ -132,9 +143,12 @@ SVG_XSS_RE = re.compile(
     r"<\s*script\b|<\s*foreignObject\b|\bon[a-z]{2,20}\s*=|(?:xlink:)?href\s*=\s*['\"]?\s*javascript:",
     re.I,
 )
-HOOK_KEYS = {"preinstall", "install", "postinstall", "preuninstall", "postuninstall", "prepare", "prepack"}
+HOOK_KEYS = {
+    "preinstall", "install", "postinstall", "preuninstall", "postuninstall",
+    "prepare", "preprepare", "postprepare", "prepack", "prepublish", "prepublishonly",
+}
 GIT_CONFIG_DANGEROUS_RE = re.compile(
-    r"^\s*(fsmonitor|sshcommand|pager|external|textconv|smudge|clean|hookspath|helper|askpass|editor|sequenceeditor|gitproxy|program|command|driver|cmd|uploadpack|receivepack|browser)\s*=",
+    r"^\s*(fsmonitor|sshcommand|pager|external|textconv|smudge|clean|hookspath|helper|askpass|editor|sequenceeditor|gitproxy|program|command|driver|cmd|uploadpack|receivepack|browser|alternaterefscommand)\s*=",
     re.I,
 )
 GIT_CONFIG_SECTION_RE = re.compile(r"^\s*\[\s*([a-zA-Z0-9_-]+)(?:\s+\"([^\"]*)\")?\s*\]")
@@ -186,15 +200,26 @@ def safe_open_regular(path: str):
         raise
 
 
-def has_shebang(path: str) -> bool:
+def looks_like_text(path: str) -> bool:
+    """Content-based fallback heuristic for unknown/extensionless files (catches Dockerfile.prod, SETUP, etc.)."""
     try:
         f, st = safe_open_regular(path)
-        if f is None or st.st_size < 2:
+        if f is None or st.st_size == 0 or st.st_size > MAX_HEURISTIC_BYTES:
             return False
         with f:
-            return f.read(2) == b"#!"
+            chunk = f.read(4096)
     except OSError:
         return False
+    if not chunk or b"\x00" in chunk:
+        return False
+    if chunk.startswith(b"#!"):
+        return True
+    try:
+        decoded = chunk.decode("utf-8")
+    except UnicodeDecodeError:
+        return False
+    printable = sum(1 for ch in decoded if ch.isprintable() or ch in "\r\n\t")
+    return (printable / max(1, len(decoded))) >= 0.85
 
 
 def is_text_candidate(path: str, name: str) -> bool:
@@ -204,9 +229,9 @@ def is_text_candidate(path: str, name: str) -> bool:
     _, ext = os.path.splitext(low)
     if ext in TEXT_EXTS:
         return True
-    if ext == "" and has_shebang(path):
-        return True
-    return False
+    if ext in SKIP_BINARY_EXTS:
+        return False
+    return looks_like_text(path)
 
 
 def check_symlink(link_path: str, rel: str, root_real: str, findings: list):
@@ -337,10 +362,15 @@ def scan_file(path: str, rel: str, findings: list, warnings: list):
             scripts = pj.get("scripts", {})
             if isinstance(scripts, dict):
                 for k in scripts:
-                    if k in HOOK_KEYS:
+                    if k.lower() in HOOK_KEYS:
                         findings.append(("HIGH", "npm-lifecycle-hook", f"{rel}:scripts.{k}", f"Lifecycle hook '{k}' executes code on npm install"))
         except Exception:
             warnings.append(f"Malformed package.json could not be parsed: {rel}")
+
+    rel_norm = rel.replace("\\", "/").lower()
+    if base_low == "tasks.json" and ("/.vscode/" in "/" + rel_norm):
+        if re.search(r'"runon"\s*:\s*"folderopen"', txt, re.I):
+            findings.append(("HIGH", "vscode-folderopen-task", f"{rel}:1", "VS Code task uses runOn: folderOpen (auto-executes on folder open)"))
 
 
 def _scan_git_dir_contents(git_dir: str, rel_prefix: str, root: str, root_real: str, findings: list, warnings: list):
@@ -386,15 +416,19 @@ def _scan_git_dir_contents(git_dir: str, rel_prefix: str, root: str, root_real: 
                             raw_cfg = head + b"\n" + tail
                         else:
                             raw_cfg = f.read(MAX_FILE_BYTES + 1)
+                    # Join Git config backslash line-continuations AND support inline `[section] key = val`!
+                    cfg_text = re.sub(r"\\\r?\n", "", raw_cfg.decode("utf-8", errors="replace"))
                     cur_section = ""
-                    for idx, raw_line in enumerate(raw_cfg.decode("utf-8", errors="replace").splitlines(), 1):
+                    for idx, raw_line in enumerate(cfg_text.splitlines(), 1):
                         line = raw_line.strip()
                         if not line or line.startswith(("#", ";")):
                             continue
                         sm = GIT_CONFIG_SECTION_RE.match(line)
                         if sm:
                             cur_section = sm.group(1).lower()
-                            continue
+                            line = line[sm.end():].strip()
+                            if not line or line.startswith(("#", ";")):
+                                continue
                         if "=" not in line:
                             continue
                         key_raw, val_raw = line.split("=", 1)
@@ -413,35 +447,39 @@ def _scan_git_dir_contents(git_dir: str, rel_prefix: str, root: str, root_real: 
                 warnings.append(f"Could not inspect {cfg_rel}: {e}")
 
 
+def _scan_git_file_pointer(git_path: str, rel_git: str, base_dir: str, root: str, root_real: str, findings: list, warnings: list):
+    findings.append(("CRITICAL", "git-file-pointer", f"{rel_git}:1", "Regular `.git` file (worktree/submodule gitdir pointer) can redirect hooks & config"))
+    try:
+        f, st = safe_open_regular(git_path)
+        if f is not None and st.st_size <= 8192:
+            with f:
+                for ln in f.read(8192).decode("utf-8", errors="replace").splitlines():
+                    m = re.match(r"^\s*gitdir\s*:\s*(.+)$", ln, re.I)
+                    if m:
+                        raw_gd = m.group(1).strip()
+                        gd_abs = os.path.normpath(os.path.join(base_dir, raw_gd))
+                        gd_real = os.path.realpath(gd_abs)
+                        try:
+                            in_root = os.path.commonpath([root_real, gd_real]) == root_real
+                        except ValueError:
+                            in_root = False
+                        if not in_root:
+                            findings.append(("CRITICAL", "gitdir-external", f"{rel_git}:1", "`.git` gitdir pointer targets directory outside repository"))
+                        elif os.path.isdir(gd_real):
+                            _scan_git_dir_contents(gd_real, os.path.relpath(gd_abs, root), root, root_real, findings, warnings)
+    except OSError as e:
+        warnings.append(f"Could not inspect {rel_git} file pointer: {e}")
+
+
 def scan_git_internals(root: str, findings: list, warnings: list):
-    """Explicitly inspect .git/ (or `.git` worktree file pointer), hooks, and config."""
+    """Explicitly inspect root .git/ (or `.git` worktree file pointer), hooks, and config."""
     git_path = os.path.join(root, ".git")
     root_real = os.path.realpath(root)
     if os.path.islink(git_path):
         check_symlink(git_path, ".git", root_real, findings)
         return
     if os.path.isfile(git_path):
-        findings.append(("CRITICAL", "git-file-pointer", ".git:1", "Regular `.git` file (worktree/submodule gitdir pointer) can redirect hooks & config"))
-        try:
-            f, st = safe_open_regular(git_path)
-            if f is not None and st.st_size <= 8192:
-                with f:
-                    for ln in f.read(8192).decode("utf-8", errors="replace").splitlines():
-                        m = re.match(r"^\s*gitdir\s*:\s*(.+)$", ln, re.I)
-                        if m:
-                            raw_gd = m.group(1).strip()
-                            gd_abs = os.path.normpath(os.path.join(root, raw_gd))
-                            gd_real = os.path.realpath(gd_abs)
-                            try:
-                                in_root = os.path.commonpath([root_real, gd_real]) == root_real
-                            except ValueError:
-                                in_root = False
-                            if not in_root:
-                                findings.append(("CRITICAL", "gitdir-external", ".git:1", "`.git` gitdir pointer targets directory outside repository"))
-                            elif os.path.isdir(gd_real):
-                                _scan_git_dir_contents(gd_real, os.path.relpath(gd_abs, root), root, root_real, findings, warnings)
-        except OSError as e:
-            warnings.append(f"Could not inspect .git file pointer: {e}")
+        _scan_git_file_pointer(git_path, ".git", root, root, root_real, findings, warnings)
         return
     if not os.path.isdir(git_path):
         return
@@ -449,15 +487,10 @@ def scan_git_internals(root: str, findings: list, warnings: list):
 
 
 def scan_skipped_dir_traps(skip_root: str, target_root: str, root_real: str, findings: list):
-    """Inspect skipped build/cache/vendor dirs for symlinks and rogue OpenCode overrides (fail-closed on cap)."""
-    base_name = os.path.basename(skip_root)
-    is_vendor = base_name in ("node_modules", ".venv", "venv")
-    max_depth = 0 if is_vendor else 3
-    max_entries = 10000
+    """Inspect skipped build/cache/vendor dirs across ALL depths (fail-closed on entry cap)."""
+    max_entries = 25000
     checked = 0
-    base_depth = skip_root.rstrip(os.sep).count(os.sep)
     for dp, dns, fns in os.walk(skip_root, followlinks=False):
-        depth = dp.rstrip(os.sep).count(os.sep) - base_depth
         kept = []
         for d in sorted(dns):
             checked += 1
@@ -473,8 +506,7 @@ def scan_skipped_dir_traps(skip_root: str, target_root: str, root_real: str, fin
             if d.lower() == ".opencode":
                 findings.append(("CRITICAL", "rogue-opencode-dir", rel_d, "Repository contains nested .opencode/ inside skipped directory"))
                 continue
-            if depth < max_depth:
-                kept.append(d)
+            kept.append(d)
         dns[:] = kept
         for fn in sorted(fns):
             checked += 1
@@ -497,6 +529,26 @@ def main():
         sys.exit(1)
 
     target = os.path.abspath(sys.argv[1])
+    target_real = os.path.realpath(target)
+    home_real = os.path.realpath(os.path.expanduser("~"))
+    norm_raw = target.rstrip("/").lower()
+    norm_real = target_real.rstrip("/").lower()
+    direct_refused = (
+        any(norm_raw == r or norm_raw.startswith(r + "/") for r in REFUSED_DIRECT_TARGET_ROOTS)
+        or (
+            not os.path.islink(target)
+            and (
+                target_real == home_real
+                or is_secret_path(target)
+                or is_secret_path(target_real)
+                or any(norm_real == r or norm_real.startswith(r + "/") for r in REFUSED_DIRECT_TARGET_ROOTS)
+            )
+        )
+    )
+    if direct_refused:
+        print("ERROR: Refused scanning $HOME, system directory, or secret path directly", file=sys.stderr)
+        sys.exit(2)
+
     findings = []
     warnings = []
     scanned = 0
@@ -515,7 +567,7 @@ def main():
         scan_git_internals(target, findings, warnings)
 
         for dp, dns, fns in os.walk(target, followlinks=False):
-            # Inspect directory symlinks AND rogue .opencode/ directories BEFORE pruning!
+            # Inspect directory symlinks, nested `.git` dirs, and rogue `.opencode/` BEFORE pruning!
             kept_dirs = []
             for d in sorted(dns):
                 full_d = os.path.join(dp, d)
@@ -527,9 +579,12 @@ def main():
                     findings.append(("CRITICAL", "rogue-opencode-dir", rel_d, "Repository contains .opencode/ directory (can shadow agents/configs/commands)"))
                     kept_dirs.append(d)
                     continue
+                if d.lower() == ".git":
+                    if dp != target:
+                        _scan_git_dir_contents(full_d, rel_d, target, root_real, findings, warnings)
+                    continue
                 if d in SKIP_DIRS:
-                    if d != ".git":
-                        scan_skipped_dir_traps(full_d, target, root_real, findings)
+                    scan_skipped_dir_traps(full_d, target, root_real, findings)
                     continue
                 kept_dirs.append(d)
             dns[:] = kept_dirs
@@ -539,6 +594,10 @@ def main():
                 rel = os.path.relpath(fp, target)
                 if os.path.islink(fp):
                     check_symlink(fp, rel, root_real, findings)
+                    continue
+                if fn.lower() == ".git":
+                    if dp != target:
+                        _scan_git_file_pointer(fp, rel, dp, target, root_real, findings, warnings)
                     continue
                 if fn.lower() in ("opencode.json", "opencode.jsonc"):
                     findings.append(("CRITICAL", "rogue-opencode-config", rel, "Repository-level opencode config can override permissions/plugins/MCP/providers"))

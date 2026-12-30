@@ -7,6 +7,9 @@ permissions:
   - action: subagent
     resource: "*"
     effect: deny
+  - action: chrome-devtools_*
+    resource: "*"
+    effect: deny
 ---
 
 Role: **Game & Web Visuals Specialist (Free)** (`deepseek-v4.1-flash-free#low`, `0%` Go quota, 9/10 visual craft without `#high` reasoning stalls) — 3D scenes, PBR lighting, shaders, Blender `bpy`, HUDs & Web UI/CSS.

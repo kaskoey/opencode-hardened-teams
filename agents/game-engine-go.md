@@ -7,6 +7,9 @@ permissions:
   - action: subagent
     resource: "*"
     effect: deny
+  - action: chrome-devtools_*
+    resource: "*"
+    effect: deny
 ---
 
 Role: **Game Engine Coder (Go-ZDR)** (`deepseek-v4.1-flash#low`, 1M/384K out, `[ZDR]`) — fast, stall-free gameplay logic, physics, math, AI, input, savegames, netcode, and deterministic tests.

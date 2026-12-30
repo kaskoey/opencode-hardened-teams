@@ -23,12 +23,13 @@ jobs:
       - name: Install zsh for mac_net_audit.sh syntax verification
         run: sudo apt-get update && sudo apt-get install -y zsh
 
-      - name: Validate JSON configs
+      - name: Validate JSON configs & SSOT generator parity
         run: |
           python3 -m json.tool config/opencode.template.json >/dev/null
           python3 -m json.tool config/system-policies.desktop.json >/dev/null
           python3 -m json.tool config/system-policies.headless.json >/dev/null
           python3 -m json.tool config/system-policies.strict-zdr.json >/dev/null
+          python3 -B scripts/generate_configs.py --check
 
       - name: Run full test suite WITHOUT PyYAML (exercises fallback parser)
         run: python3 -B -W error::ResourceWarning -m unittest discover -s tests -v
